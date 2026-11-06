@@ -1,0 +1,17 @@
+{
+  "name": "Coffee Carakita - Sistem Presensi Online",
+  "short_name": "Carakita",
+  "description": "Sistem Presensi Karyawan Berbasis Face Recognition & Geofencing GPS Coffee Carakita Yogyakarta",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#FFCD05",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}
