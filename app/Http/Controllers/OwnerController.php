@@ -15,9 +15,10 @@ class OwnerController extends Controller
     /**
      * Dashboard Utama Owner
      */
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         $today = Carbon::today()->toDateString();
+        $currentTab = $request->query('tab', 'home');
 
         // Daftar semua karyawan staf / barista
         $employees = User::where('role', 'staff')->latest()->get();
@@ -45,7 +46,8 @@ class OwnerController extends Controller
             'totalHadir',
             'totalTerlambat',
             'pendingLeaves',
-            'location'
+            'location',
+            'currentTab'
         ));
     }
 

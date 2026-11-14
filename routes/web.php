@@ -50,6 +50,62 @@ Route::get('/attendance/success', function () {
     return view('attendance.success');
 })->name('attendance.success');
 
+// Layar Peta Lokasi Kedai (Show Location Figma)
+Route::get('/attendance/location', function () {
+    return view('attendance.location');
+})->name('attendance.location');
+
+// Layar Catatan Coming Soon (Figma)
+Route::get('/staff/notes', function () {
+    return view('staff.notes');
+})->name('staff.notes');
+
+// Layar Riwayat Presensi (Figma)
+Route::get('/staff/history', function () {
+    return redirect()->route('staff.dashboard', ['tab' => 'history']);
+})->name('staff.history');
+
+// Layar Profil Karyawan (Figma)
+Route::get('/staff/profile-page', function () {
+    return redirect()->route('staff.dashboard', ['tab' => 'profile']);
+})->name('staff.profile-page');
+
+// ===== LAYAR OWNER FIGMA MOCKUP =====
+// 1. Laporan Karyawan
+Route::get('/owner/report', function () {
+    return view('owner.report');
+})->name('owner.report');
+
+// 2. Daftar Kehadiran Karyawan
+Route::get('/owner/attendance-list', function () {
+    return view('owner.attendance-list');
+})->name('owner.attendance-list');
+
+// 3. Notes Coming Soon Owner
+Route::get('/owner/notes', function () {
+    return view('owner.notes');
+})->name('owner.notes');
+
+// 4. Up Schedule (Jadwal)
+Route::get('/owner/schedule', function () {
+    return view('owner.schedule');
+})->name('owner.schedule');
+
+// 5. History Absen Harian Owner
+Route::get('/owner/attendance-history', function () {
+    return view('owner.attendance-history');
+})->name('owner.attendance-history');
+
+// 6. Chat Bot Owner
+Route::get('/owner/chatbot', function () {
+    return redirect()->route('owner.dashboard', ['tab' => 'chatbot']);
+})->name('owner.chatbot');
+
+// 7. Profil Owner
+Route::get('/owner/profile', function () {
+    return redirect()->route('owner.dashboard', ['tab' => 'profile']);
+})->name('owner.profile');
+
 // Terminal Absensi Karyawan (Map & Live Clock)
 Route::get('/attendance/terminal', function () {
     return view('attendance.terminal');

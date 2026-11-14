@@ -11,10 +11,10 @@
     <link rel="manifest" href="/manifest.json">
     <title>{{ $title ?? 'Coffee Carakita - Sistem Presensi Karyawan' }}</title>
     
-    <!-- Google Fonts: Plus Jakarta Sans -->
+    <!-- Google Fonts: Plus Jakarta Sans & Patrick Hand / Caveat for typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -24,15 +24,16 @@
                 extend: {
                     colors: {
                         brand: {
+                            orange: '#F99C19',
+                            'orange-dark': '#E28608',
                             yellow: '#FFB800',
                             gold: '#FFA000',
-                            orange: '#FA8000',
-                            'orange-dark': '#F46800',
                             dark: '#1A1815'
                         }
                     },
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        hand: ['"Patrick Hand"', '"Caveat"', 'cursive'],
                     }
                 }
             }
@@ -46,7 +47,10 @@
             -webkit-tap-highlight-color: transparent;
         }
         .brand-gradient {
-            background: linear-gradient(180deg, #FFB800 0%, #FA8000 55%, #F46800 100%) !important;
+            background-color: #F99C19 !important;
+        }
+        .welcome-gradient {
+            background: linear-gradient(180deg, #F99C19 0%, #F99C19 35%, #FDE2BD 65%, #FFFFFF 90%) !important;
         }
         /* Hide scrollbars */
         .no-scrollbar::-webkit-scrollbar {

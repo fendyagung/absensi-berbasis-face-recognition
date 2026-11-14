@@ -1,176 +1,163 @@
 @extends('layouts.app', [
-    'title' => 'Login - Coffee Carakita',
+    'title' => 'Login - Welcome Back Carakita',
     'statusColor' => 'text-neutral-900',
-    'homeBarColor' => 'bg-neutral-900/80',
-    'containerBg' => 'bg-[#FFB800]'
+    'homeBarColor' => 'bg-neutral-900',
+    'containerBg' => 'bg-[#F99C19]'
 ])
 
 @section('content')
-<div class="w-full h-full min-h-[680px] bg-[#FFB800] flex flex-col justify-between">
+<div class="w-full h-full min-h-[680px] sm:min-h-[750px] bg-[#F99C19] flex flex-col justify-between relative select-none">
     
-    <!-- Top Header (Yellow Section) -->
-    <div class="px-7 pt-6 pb-6 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-            <a href="{{ route('select-role') }}" class="w-9 h-9 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center transition">
-                <svg class="w-4 h-4 text-neutral-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+    <!-- Top Section: Status Bar + Brand Logo -->
+    <div class="w-full flex flex-col shrink-0">
+        <!-- Status Bar (00:00) -->
+        <div class="w-full pt-3 pb-1 px-7 flex items-center justify-between text-xs font-semibold z-20 text-neutral-900">
+            <span class="tracking-tight text-[13px] font-bold">00:00</span>
+            
+            <div class="flex items-center space-x-1.5">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <rect x="2" y="16" width="3" height="4" rx="1"/>
+                    <rect x="7" y="13" width="3" height="7" rx="1"/>
+                    <rect x="12" y="9" width="3" height="11" rx="1"/>
+                    <rect x="17" y="5" width="3" height="15" rx="1"/>
                 </svg>
-            </a>
-
-            @if(request('role'))
-                <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-black/10 text-neutral-900">
-                    Masuk Sebagai: {{ strtoupper(request('role')) }}
-                </span>
-            @endif
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4zm0 3.5c3.5 0 6.69 1.4 9 3.68L12 19.3 3 11.18c2.31-2.28 5.5-3.68 9-3.68z"/>
+                </svg>
+                <div class="flex items-center space-x-0.5">
+                    <div class="w-5 h-2.5 rounded-[4px] border-[1.5px] border-neutral-900 p-0.5 flex items-center">
+                        <div class="h-full w-full bg-current rounded-[1px]"></div>
+                    </div>
+                    <div class="w-0.5 h-1.5 bg-current rounded-r-sm"></div>
+                </div>
+            </div>
         </div>
 
-        <div class="mt-4">
-            <h1 class="text-2xl sm:text-3xl font-black text-neutral-950 tracking-wide uppercase">
-                LOGIN
-            </h1>
+        <!-- Carakita Logo Header matching Figma -->
+        <div class="w-full flex justify-center items-center pt-2 pb-5 z-10">
+            <x-logo-carakita size="normal" textColor="text-white" :showSubtitle="false" class="scale-90" />
         </div>
     </div>
 
-    <!-- Main White Card Form -->
-    <div class="flex-1 bg-white rounded-t-[36px] shadow-2xl px-7 pt-6 pb-4 flex flex-col justify-between">
+    <!-- White Card Container (Login Form) -->
+    <div class="w-full flex-1 bg-white rounded-t-[36px] shadow-2xl px-7 pt-7 pb-4 flex flex-col justify-between z-10">
         
-        <!-- Error Alerts -->
-        @if($errors->any())
-            <div class="p-3 mb-2 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold flex items-center gap-2">
-                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                </svg>
-                <span>{{ $errors->first() }}</span>
+        <div>
+            <!-- Heading matching Figma: "Welcome Back" -->
+            <div class="text-center sm:text-left">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-2xl font-bold text-neutral-900 tracking-tight">
+                        Welcome <span class="text-[#F99C19]">Back</span>
+                    </h1>
+                    @if(request('role'))
+                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider {{ request('role') === 'owner' ? 'bg-amber-100 text-amber-800' : 'bg-orange-100 text-orange-800' }}">
+                            {{ request('role') }}
+                        </span>
+                    @endif
+                </div>
+                <p class="text-xs text-neutral-500 mt-1 leading-relaxed">
+                    We missed you! Login to continue your journey with us.
+                </p>
             </div>
-        @endif
 
-        <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
-            @csrf
-            <input type="hidden" name="role" value="{{ request('role', 'staff') }}">
-            
-            <!-- Email Input -->
-            <div class="space-y-1">
-                <label for="email" class="block text-xs sm:text-sm font-black text-neutral-900 tracking-wide">
-                    Email
-                </label>
-                <div class="relative">
+            <!-- Error Notification -->
+            @if($errors->any())
+                <div class="mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>{{ $errors->first() }}</span>
+                </div>
+            @endif
+
+            <!-- Login Form -->
+            <form action="{{ route('login.post') }}" method="POST" class="mt-5 space-y-3.5">
+                @csrf
+                <input type="hidden" name="role" value="{{ request('role', 'staff') }}">
+
+                <!-- 1. Email Address Input -->
+                <div class="w-full px-3.5 py-3 bg-white border border-neutral-300 rounded-xl flex items-center space-x-3 focus-within:border-[#F99C19] focus-within:ring-1 focus-within:ring-[#F99C19] transition">
+                    <!-- Email Icon -->
+                    <svg class="w-5 h-5 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
                     <input type="email" 
-                           id="email" 
                            name="email" 
-                           value="{{ old('email', request('role') === 'owner' ? 'owner@carakita.com' : (request('role') === 'finance' ? 'finance@carakita.com' : 'staff@carakita.com')) }}"
-                           placeholder="Enter your email" 
-                           class="w-full px-1 py-2 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:border-amber-500 focus:outline-none transition"
+                           value="{{ old('email', request('role') === 'owner' ? 'owner@carakita.com' : (request('role') === 'finance' ? 'finance@carakita.com' : 'staff@carakita.com')) }}" 
+                           placeholder="Email Address" 
+                           class="w-full text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent focus:outline-none" 
                            required>
                 </div>
-            </div>
 
-            <!-- Password Input -->
-            <div class="space-y-1 pt-1">
-                <label for="password" class="block text-xs sm:text-sm font-black text-neutral-900 tracking-wide">
-                    Password
-                </label>
-                <div class="relative flex items-center">
+                <!-- 2. Password Input -->
+                <div class="w-full px-3.5 py-3 bg-white border border-neutral-300 rounded-xl flex items-center space-x-3 focus-within:border-[#F99C19] focus-within:ring-1 focus-within:ring-[#F99C19] transition">
+                    <!-- Key Icon -->
+                    <svg class="w-5 h-5 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    </svg>
                     <input type="password" 
-                           id="password" 
                            name="password" 
                            value="password123"
-                           placeholder="Enter your password" 
-                           class="w-full px-1 py-2 pr-9 text-xs sm:text-sm text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:border-amber-500 focus:outline-none transition"
+                           placeholder="Password" 
+                           class="w-full text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent focus:outline-none" 
                            required>
-                    
-                    <!-- Toggle Password Visibility -->
-                    <button type="button" 
-                            onclick="togglePasswordVisibility('password', this)" 
-                            class="absolute right-1 text-neutral-400 hover:text-neutral-600 focus:outline-none p-1">
-                        <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                        </svg>
-                        <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
-                        </svg>
+                </div>
+
+                <!-- Forgot Password Link (Left aligned in Figma) -->
+                <div class="pt-0.5">
+                    <a href="#" onclick="alert('Silakan hubungi administrator kedai untuk bantuan reset sandi.'); return false;" class="text-xs font-semibold text-[#F99C19] hover:underline">
+                        Forgot Password?
+                    </a>
+                </div>
+
+                <!-- Continue Button matching Figma -->
+                <div class="pt-2">
+                    <button type="submit" 
+                            class="w-full py-3.5 bg-[#F99C19] hover:bg-[#E28608] active:scale-98 text-white font-bold text-xs sm:text-sm tracking-wide rounded-xl shadow-md transition-all text-center">
+                        Continue
                     </button>
                 </div>
+            </form>
+
+            <!-- Social Divider: Or login with -->
+            <div class="mt-5 relative flex items-center justify-center">
+                <div class="border-t border-neutral-200 w-full"></div>
+                <span class="bg-white px-3 text-[11px] text-neutral-400 font-medium whitespace-nowrap">
+                    Or login with
+                </span>
+                <div class="border-t border-neutral-200 w-full"></div>
             </div>
 
-            <!-- Stay Logged In & Forgot Password -->
-            <div class="flex items-center justify-between text-[11px] pt-1">
-                <label class="flex items-center space-x-1.5 text-neutral-500 cursor-pointer select-none">
-                    <input type="checkbox" name="remember" checked class="w-3.5 h-3.5 text-amber-500 rounded border-neutral-300 focus:ring-amber-400">
-                    <span>Stay logged in?</span>
-                </label>
-
-                <a href="#" onclick="alert('Silakan hubungi administrator kedai untuk bantuan reset sandi.'); return false;" class="text-neutral-400 hover:text-amber-600 transition">
-                    Forgot Password?
-                </a>
-            </div>
-
-            <!-- Login Button -->
-            <div class="pt-2">
-                <button type="submit" 
-                        class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm tracking-wider rounded-full shadow-lg shadow-orange-500/25 transition-all transform active:scale-95">
-                    Login
-                </button>
-            </div>
-
-            <!-- Link Register -->
-            <div class="text-center text-[11px] text-neutral-600 pt-1">
-                Don't have an account yet? 
-                <a href="{{ route('register', ['role' => request('role')]) }}" class="font-bold text-amber-600 hover:text-amber-700 transition">
-                    Register here
-                </a>
-            </div>
-        </form>
-
-        <!-- Social Login -->
-        <div class="mt-4 pt-3 border-t border-neutral-100 flex flex-col items-center">
-            <span class="text-[11px] font-medium text-neutral-400 relative px-4 bg-white -mt-5">
-                Or login with
-            </span>
-
-            <div class="flex items-center justify-center space-x-4 mt-3">
+            <!-- Google OAuth Circular Button -->
+            <div class="mt-3.5 flex justify-center">
                 <button type="button" 
-                        onclick="alert('Fitur login Google akan diintegrasikan!');"
-                        class="w-9 h-9 rounded-full bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 flex items-center justify-center shadow-sm transition transform hover:scale-110 active:scale-95">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24">
-                        <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.5 1 3.7 3.6 1.9 7.3l3.7 2.9C6.5 7.4 9 5 12 5z"/>
-                        <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.7-.2-2.3H12v4.6h6.5c-.3 1.5-1.1 2.8-2.4 3.7l3.7 2.9c2.2-2 3.7-5 3.7-8.9z"/>
-                        <path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.5-.4-2.8s.2-2.1.4-2.8L1.9 6.3C.7 8.7 0 10.3 0 12s.7 3.3 1.9 5.7l3.7-2.9z"/>
-                        <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3 0-5.5-2.4-6.4-5.2L1.9 16C3.7 19.7 7.5 23 12 23z"/>
-                    </svg>
-                </button>
-
-                <button type="button" 
-                        onclick="alert('Fitur login Facebook akan diintegrasikan!');"
-                        class="w-9 h-9 rounded-full bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 flex items-center justify-center shadow-sm transition transform hover:scale-110 active:scale-95">
-                    <svg class="w-4 h-4 fill-[#1877F2]" viewBox="0 0 24 24">
-                        <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                        onclick="alert('Fitur Google Sign-In sedang disiapkan.');" 
+                        class="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center shadow-xs hover:bg-neutral-50 active:scale-95 transition" 
+                        title="Login with Google">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
                     </svg>
                 </button>
             </div>
         </div>
 
+        <!-- Footer: Doesnot have an account? Signup -->
+        <div class="text-center text-xs text-neutral-500 pt-4 pb-1">
+            Doesnot have an account? 
+            <a href="{{ route('register', ['role' => request('role')]) }}" class="font-bold text-[#F99C19] hover:underline">
+                Signup
+            </a>
+        </div>
+
+    </div>
+
+    <!-- iOS Home Bar Indicator -->
+    <div class="w-full pb-2.5 pt-1 flex justify-center items-center z-20 shrink-0 pointer-events-none bg-white">
+        <div class="w-32 h-1 rounded-full bg-neutral-900 opacity-80"></div>
     </div>
 
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function togglePasswordVisibility(inputId, btn) {
-        const input = document.getElementById(inputId);
-        const eyeOpen = btn.querySelector('.eye-open');
-        const eyeClosed = btn.querySelector('.eye-closed');
-
-        if (input.type === 'password') {
-            input.type = 'text';
-            eyeOpen.classList.add('hidden');
-            eyeClosed.classList.remove('hidden');
-        } else {
-            input.type = 'password';
-            eyeOpen.classList.remove('hidden');
-            eyeClosed.classList.add('hidden');
-        }
-    }
-</script>
-@endpush

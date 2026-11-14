@@ -15,10 +15,11 @@ class StaffController extends Controller
     /**
      * Dashboard Karyawan / Barista
      */
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         $user = Auth::user();
         $today = Carbon::today()->toDateString();
+        $currentTab = $request->query('tab', 'home');
 
         // Presensi hari ini
         $todayAttendance = Attendance::where('user_id', $user->id)
@@ -55,7 +56,8 @@ class StaffController extends Controller
             'totalTerlambat',
             'totalIzin',
             'recentAttendances',
-            'location'
+            'location',
+            'currentTab'
         ));
     }
 
