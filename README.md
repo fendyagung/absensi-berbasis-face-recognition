@@ -1,59 +1,96 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistem Informasi Absensi Karyawan — Kopi Cara Kita (Carakita)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web mobile-first berbasis **Laravel 12** untuk manajemen presensi karyawan kedai kopi (**Kopi CaraKita, Condongcatur, Sleman, Yogyakarta**) dengan dukungan multi-role (**Staff/Barista**, **Owner**, dan **Finance**), kamera presensi Face Recognition, serta validasi lokasi **Geofencing (Formula Haversine)**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur Utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Onboarding & Multi-Role**: Splash screen (`/`), pemilihan peran (`/select-role`), login (`/login`), dan registrasi (`/register`).
+- **Staff / Barista (`/dashboard`)**:
+  - Status kehadiran harian (`Aktif` / `TIDAK AKTIF`), progres masuk bulanan, kalender riwayat kehadiran, dan profil karyawan.
+  - Halaman scan kamera presensi (`/attendance/scan`), konfirmasi sukses (`/attendance/success`), dan detail peta lokasi kedai (`/attendance/location`).
+- **Owner (`/owner/dashboard`)**:
+  - Menu **Laporan** (`/owner/report`), **Daftar Kehadiran** (`/owner/attendance-list`), **Jadwal PDF** (`/owner/schedule`), **Riwayat Absen Harian** (`/owner/attendance-history`), **Data Karyawan** (`/owner/employees`), dan **Approval Izin** (`/owner/leave-approvals`).
+  - Prototipe asisten **CK AI** pada tab Chat Bot untuk ringkasan presensi.
+- **Finance (`/finance/dashboard`)**:
+  - Rekap kehadiran (tepat waktu vs terlambat) per periode bulan/tahun dan ekspor laporan ke **Excel / CSV** (`/finance/export`).
+- **Master Showcase (`/canvas`)**: Tampilan seluruh alur mockup UI Figma dalam satu halaman presentasi.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Prasyarat
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+- **PHP >= 8.2** (misal melalui XAMPP)
+- **Composer**
+- **MySQL / MariaDB** (atau SQLite)
+- **Git**
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## Cara Menjalankan Proyek (Untuk Anggota Kelompok)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+1. **Clone repositori**
+   ```bash
+   git clone https://github.com/fendyagung/absensi-berbasis-face-recognition.git
+   cd absensi-berbasis-face-recognition
+   ```
 
-### Premium Partners
+2. **Install dependency PHP**
+   ```bash
+   composer install
+   ```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+3. **Siapkan file `.env` dan App Key**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *(Di Windows PowerShell/CMD jika `cp` tidak dikenali, gunakan `copy .env.example .env`)*
 
-## Contributing
+4. **Konfigurasi Database di `.env`**
+   - **Opsi A — Menggunakan MySQL (XAMPP):**
+     1. Nyalakan **Apache** & **MySQL** di XAMPP Control Panel.
+     2. Buat database baru bernama `absensi_kopi` di phpMyAdmin.
+     3. Sesuaikan pengaturan di file `.env`:
+        ```env
+        DB_CONNECTION=mysql
+        DB_HOST=127.0.0.1
+        DB_PORT=3306
+        DB_DATABASE=absensi_kopi
+        DB_USERNAME=root
+        DB_PASSWORD=
+        SESSION_DRIVER=file
+        ```
+   - **Opsi B — Cepat tanpa MySQL (SQLite):**
+     Buat file kosong `database/database.sqlite`, lalu pastikan di `.env`:
+     ```env
+     DB_CONNECTION=sqlite
+     SESSION_DRIVER=file
+     ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+5. **Jalankan Migrasi & Seeder**
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
 
-## Code of Conduct
+6. **Jalankan Server Lokal**
+   ```bash
+   php artisan serve
+   ```
+   Buka di browser: **`http://127.0.0.1:8000`**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Akun Demo Login
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Semua akun hasil seeder menggunakan kata sandi: **`password123`**
 
-## License
+| Peran | Email | Halaman Tujuan |
+|---|---|---|
+| **Staff / Barista** | `staff@carakita.com` / `divacahya@gmail.com` | `/dashboard` |
+| **Owner** | `owner@carakita.com` / `fransiskus_herdyan@gmail.com` | `/owner/dashboard` |
+| **Finance** | `finance@carakita.com` | `/finance/dashboard` |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+> **Catatan:** Untuk melihat seluruh mockup layar secara bersamaan tanpa login, buka `http://127.0.0.1:8000/canvas`.
