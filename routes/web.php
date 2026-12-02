@@ -118,7 +118,11 @@ Route::get('/finance/terminal', function () {
 
 // Data Karyawan (Owner)
 Route::get('/owner/employees', function () {
-    $employees = User::where('role', 'staff')->latest()->get();
+    try {
+        $employees = User::where('role', 'staff')->latest()->get();
+    } catch (\Throwable $e) {
+        $employees = collect();
+    }
     return view('owner.employees', compact('employees'));
 })->name('owner.employees');
 
@@ -142,7 +146,7 @@ Route::get('/finance/export', [FinanceController::class, 'export'])->name('finan
 
 
 // ================= AUTHENTICATED ROUTES =================
-Route::middleware('auth')->group(function () {
+Route::middleware('auth.demo')->group(function () {
     
     // Logout
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

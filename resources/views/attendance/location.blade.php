@@ -33,7 +33,12 @@
 
     <!-- Floating Top-Left Back Button: < Kembali matching Figma -->
     <div class="absolute top-11 left-5 z-30">
-        <a href="{{ url()->previous() ?? route('staff.dashboard') }}" 
+        @php
+            $backUrl = (url()->previous() && url()->previous() !== url()->current())
+                ? url()->previous()
+                : route('staff.dashboard');
+        @endphp
+        <a href="{{ $backUrl }}" 
            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#F99C19] hover:bg-[#E28608] active:scale-95 text-white font-bold text-xs rounded-full shadow-md transition">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>

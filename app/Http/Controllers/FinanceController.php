@@ -20,11 +20,15 @@ class FinanceController extends Controller
         $startDate = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
         $endDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
 
-        $employees = User::where('role', 'staff')
-            ->with(['attendances' => function ($q) use ($startDate, $endDate) {
-                $q->whereBetween('date', [$startDate, $endDate]);
-            }])
-            ->get();
+        try {
+            $employees = User::where('role', 'staff')
+                ->with(['attendances' => function ($q) use ($startDate, $endDate) {
+                    $q->whereBetween('date', [$startDate, $endDate]);
+                }])
+                ->get();
+        } catch (\Throwable $e) {
+            $employees = collect();
+        }
 
         $summary = $employees->map(function ($emp) {
             $hadir = $emp->attendances->where('status', 'hadir')->count();
@@ -53,11 +57,15 @@ class FinanceController extends Controller
         $startDate = Carbon::create($year, $month, 1)->startOfMonth()->toDateString();
         $endDate = Carbon::create($year, $month, 1)->endOfMonth()->toDateString();
 
-        $employees = User::where('role', 'staff')
-            ->with(['attendances' => function ($q) use ($startDate, $endDate) {
-                $q->whereBetween('date', [$startDate, $endDate]);
-            }])
-            ->get();
+        try {
+            $employees = User::where('role', 'staff')
+                ->with(['attendances' => function ($q) use ($startDate, $endDate) {
+                    $q->whereBetween('date', [$startDate, $endDate]);
+                }])
+                ->get();
+        } catch (\Throwable $e) {
+            $employees = collect();
+        }
 
         $monthName = Carbon::create(null, (int)$month, 1)->isoFormat('MMMM');
         $fileName = "Rekap_Presensi_Carakita_{$monthName}_{$year}.csv";

@@ -71,8 +71,18 @@
             </p>
 
             <!-- Status Pill Badge (TIDAK AKTIF / Aktif) -->
+            @php
+                $isCheckedIn = ($todayAttendance && $todayAttendance->check_in_time) || session('demo_checked_in');
+                $targetDays = 24;
+                $hadirCount = $totalHadir ?? 0;
+                if (session('demo_checked_in') && !$todayAttendance && $hadirCount === 0) {
+                    $hadirCount = 1;
+                }
+                $progressPercent = min(100, round(($hadirCount / $targetDays) * 100, 1));
+                $isTargetMet = $hadirCount >= $targetDays;
+            @endphp
             <div class="mt-2.5">
-                @if($todayAttendance && $todayAttendance->check_in_time)
+                @if($isCheckedIn)
                     <span class="inline-flex items-center px-4 py-1 rounded-full text-[10px] font-bold bg-[#22C55E] text-white shadow-sm">
                         Aktif
                     </span>
@@ -87,7 +97,7 @@
         <!-- Date & Time Row matching Figma -->
         <div class="text-center py-2.5">
             <span class="text-[10px] font-medium text-neutral-400">
-                {{ \Carbon\Carbon::now()->isoFormat('dddd, D MMMM Y') }} | {{ \Carbon\Carbon::now()->format('H:i:s') }} WIB
+                {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM Y') }} | <span id="liveClockStaff">{{ \Carbon\Carbon::now()->format('H:i:s') }}</span> WIB
             </span>
         </div>
 
@@ -95,20 +105,26 @@
         <div class="w-full rounded-2xl border border-neutral-200/80 p-3.5 bg-white shadow-xs">
             <div class="flex items-center justify-between text-xs font-bold text-neutral-800 mb-2">
                 <span>KAMU SUDAH MASUK</span>
-                <span class="text-[#F99C19]">{{ $todayAttendance ? '9' : '8' }}/24 hari</span>
+                <span class="text-[#F99C19]">{{ $hadirCount }}/{{ $targetDays }} hari</span>
             </div>
 
             <!-- Progress Track & Fill -->
             <div class="w-full h-3 rounded-full bg-neutral-900 overflow-hidden p-0.5">
                 <div class="h-full rounded-full bg-[#F99C19] transition-all duration-500" 
-                     style="width: {{ $todayAttendance ? '37.5%' : '33.3%' }};"></div>
+                     style="width: {{ $progressPercent }}%;"></div>
             </div>
 
-            <!-- Red Pill Badge: BELUM MENCUKUPI -->
+            <!-- Status Pill Badge -->
             <div class="mt-3 flex justify-center">
-                <span class="px-5 py-1 rounded-full text-[10px] font-bold bg-[#EF4444] text-white shadow-xs">
-                    BELUM MENCUKUPI
-                </span>
+                @if($isTargetMet)
+                    <span class="px-5 py-1 rounded-full text-[10px] font-bold bg-[#22C55E] text-white shadow-xs">
+                        MENCUKUPI
+                    </span>
+                @else
+                    <span class="px-5 py-1 rounded-full text-[10px] font-bold bg-[#EF4444] text-white shadow-xs">
+                        BELUM MENCUKUPI
+                    </span>
+                @endif
             </div>
         </div>
 
@@ -175,11 +191,21 @@
             </div>
         </div>
 
+        @php
+            $nowCal = \Carbon\Carbon::now();
+            $daysInMonth = $nowCal->daysInMonth;
+            $firstDayOfWeek = $nowCal->copy()->startOfMonth()->dayOfWeek;
+            $attendedDates = ($attendancesThisMonth ?? collect())->pluck('date')->map(fn($d) => \Carbon\Carbon::parse($d)->day)->toArray();
+            if ($isCheckedIn && !in_array($nowCal->day, $attendedDates, true)) {
+                $attendedDates[] = $nowCal->day;
+            }
+        @endphp
+
         <!-- Calendar Widget matching Figma Mockup -->
         <div class="w-full rounded-2xl border border-neutral-200/80 p-4 bg-white shadow-xs">
             <!-- Month Header with Arrows -->
             <div class="flex items-center justify-between mb-3">
-                <span class="text-xs font-black text-neutral-800">November 2026</span>
+                <span class="text-xs font-black text-neutral-800">{{ $nowCal->locale('id')->isoFormat('MMMM Y') }}</span>
                 <div class="flex items-center space-x-1 text-neutral-400">
                     <button type="button" class="p-1 hover:text-neutral-700">‹</button>
                     <button type="button" class="p-1 hover:text-neutral-700">›</button>
@@ -197,81 +223,60 @@
                 <span>Sat</span>
             </div>
 
-            <!-- Calendar Days Grid (Dates with circled attendance days) -->
+            <!-- Calendar Days Grid (Dynamic current month with circled today/attended days) -->
             <div class="grid grid-cols-7 gap-1 text-center text-xs font-medium text-neutral-700">
-                <!-- Row 1: Nov 1 - 7 -->
-                <span class="py-1.5 text-neutral-300">1</span>
-                <span class="py-1.5 font-bold text-[#F99C19]">2</span>
-                <span class="py-1.5 font-bold text-[#F99C19]">3</span>
-                <span class="py-1.5 font-bold text-[#F99C19]">4</span>
-                <span class="py-1.5 font-bold text-[#F99C19]">5</span>
-                <span class="py-1.5 font-bold text-[#F99C19]">6</span>
-                <span class="py-1.5 font-bold text-[#F99C19]">7</span>
+                @for($blank = 0; $blank < $firstDayOfWeek; $blank++)
+                    <span class="py-1.5 text-neutral-300"></span>
+                @endfor
 
-                <!-- Row 2: Nov 8 - 14 -->
-                <span class="py-1.5 font-bold text-[#F99C19]">8</span>
-                <!-- Circled Day 9 (Today's Present Day matching Figma) -->
-                <span class="py-1.5 flex items-center justify-center">
-                    <span class="w-6 h-6 rounded-full border-2 border-[#F99C19] text-[#F99C19] font-black flex items-center justify-center text-[11px] shadow-xs">
-                        9
-                    </span>
-                </span>
-                <span class="py-1.5">10</span>
-                <span class="py-1.5">11</span>
-                <span class="py-1.5">12</span>
-                <span class="py-1.5">13</span>
-                <span class="py-1.5">14</span>
+                @for($day = 1; $day <= $daysInMonth; $day++)
+                    @php
+                        $isToday = ($day === $nowCal->day);
+                        $isAttended = in_array($day, $attendedDates, true);
+                    @endphp
 
-                <!-- Row 3: Nov 15 - 21 -->
-                <span class="py-1.5">15</span>
-                <span class="py-1.5">16</span>
-                <span class="py-1.5">17</span>
-                <span class="py-1.5">18</span>
-                <span class="py-1.5">19</span>
-                <span class="py-1.5">20</span>
-                <span class="py-1.5">21</span>
-
-                <!-- Row 4: Nov 22 - 28 -->
-                <span class="py-1.5">22</span>
-                <span class="py-1.5">23</span>
-                <span class="py-1.5">24</span>
-                <span class="py-1.5">25</span>
-                <span class="py-1.5">26</span>
-                <span class="py-1.5">27</span>
-                <span class="py-1.5">28</span>
-
-                <!-- Row 5: Nov 29 - 30 -->
-                <span class="py-1.5">29</span>
-                <span class="py-1.5">30</span>
-                <span class="py-1.5 text-neutral-300"></span>
-                <span class="py-1.5 text-neutral-300"></span>
-                <span class="py-1.5 text-neutral-300"></span>
-                <span class="py-1.5 text-neutral-300"></span>
-                <span class="py-1.5 text-neutral-300"></span>
+                    @if($isToday)
+                        <span class="py-1.5 flex items-center justify-center">
+                            <span class="w-6 h-6 rounded-full border-2 border-[#F99C19] {{ $isAttended ? 'bg-[#F99C19] text-white' : 'text-[#F99C19]' }} font-black flex items-center justify-center text-[11px] shadow-xs">
+                                {{ $day }}
+                            </span>
+                        </span>
+                    @elseif($isAttended)
+                        <span class="py-1.5 font-bold text-[#F99C19]">{{ $day }}</span>
+                    @else
+                        <span class="py-1.5">{{ $day }}</span>
+                    @endif
+                @endfor
             </div>
         </div>
 
         <!-- Monthly Attendance Statistics Card matching Figma -->
         <div class="w-full rounded-2xl border border-neutral-200/80 p-4 bg-white shadow-xs my-4">
             <p class="text-[11px] font-bold text-neutral-700 leading-tight">
-                Kamu Pada Bulan <span class="uppercase">November 2026</span><br>
+                Kamu Pada Bulan <span class="uppercase">{{ $nowCal->locale('id')->isoFormat('MMMM Y') }}</span><br>
                 Sudah Masuk
             </p>
 
             <div class="mt-2 text-sm font-black text-neutral-900">
-                9/24 hari
+                {{ $hadirCount }}/{{ $targetDays }} hari
             </div>
 
             <!-- Progress Track -->
             <div class="w-full h-3 rounded-full bg-neutral-900 overflow-hidden p-0.5 mt-2">
-                <div class="h-full rounded-full bg-[#F99C19]" style="width: 37.5%;"></div>
+                <div class="h-full rounded-full bg-[#F99C19]" style="width: {{ $progressPercent }}%;"></div>
             </div>
 
-            <!-- Red Pill Badge: BELUM MENCUKUPI -->
+            <!-- Status Pill Badge -->
             <div class="mt-3.5 flex justify-center">
-                <span class="px-5 py-1 rounded-full text-[10px] font-bold bg-[#EF4444] text-white shadow-xs">
-                    BELUM MENCUKUPI
-                </span>
+                @if($isTargetMet)
+                    <span class="px-5 py-1 rounded-full text-[10px] font-bold bg-[#22C55E] text-white shadow-xs">
+                        MENCUKUPI
+                    </span>
+                @else
+                    <span class="px-5 py-1 rounded-full text-[10px] font-bold bg-[#EF4444] text-white shadow-xs">
+                        BELUM MENCUKUPI
+                    </span>
+                @endif
             </div>
         </div>
 
@@ -367,7 +372,7 @@
                 </div>
                 <div>
                     <span class="text-[10px] text-neutral-400 font-semibold block">Email Owner</span>
-                    <span class="text-xs font-bold text-neutral-800">fransiskus_neidyono@gmail.com</span>
+                    <span class="text-xs font-bold text-neutral-800">fransiskus_herdyan@gmail.com</span>
                 </div>
             </div>
         </div>
@@ -470,5 +475,13 @@
             }
         });
     }
+
+    setInterval(() => {
+        const el = document.getElementById('liveClockStaff');
+        if (el) {
+            const now = new Date();
+            el.textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+        }
+    }, 1000);
 </script>
 @endpush
