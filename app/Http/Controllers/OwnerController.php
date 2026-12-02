@@ -14,7 +14,451 @@ use Illuminate\Support\Facades\Hash;
 class OwnerController extends Controller
 {
     /**
-     * Dashboard Utama Owner
+     * Resolve user yang sedang aktif (Auth DB, demo session, atau fallback preview Owner)
+     */
+    private function resolveOwnerUser(Request $request): object
+    {
+        if (Auth::check()) {
+            return Auth::user();
+        }
+
+        $demo = $request->session()->get('demo_user');
+        if (is_array($demo) && !empty($demo['name'])) {
+            return (object) $demo;
+        }
+
+        return (object) [
+            'id' => 1,
+            'name' => 'Fransiskus Herdyan',
+            'email' => 'fransiskus_herdyan@gmail.com',
+            'role' => 'owner',
+        ];
+    }
+
+    /**
+     * Data demo 12 karyawan Coffee Carakita jika database offline / kosong
+     */
+    private function getDemoStaff(): array
+    {
+        return [
+            ['id' => 101, 'name' => 'Bimbi', 'email' => 'bimbi@carakita.com', 'phone_number' => '081234560001', 'division' => 'Kitchen', 'type' => 'Part-time', 'check_in' => '07:54', 'check_out' => '16:02', 'status' => 'hadir', 'face_score' => 98.4, 'is_active' => true, 'hadir_bulan' => 16, 'terlambat_bulan' => 2],
+            ['id' => 102, 'name' => 'Angga', 'email' => 'angga@carakita.com', 'phone_number' => '081234560002', 'division' => 'Kitchen', 'type' => 'Part-time', 'check_in' => '08:11', 'check_out' => '16:15', 'status' => 'terlambat', 'face_score' => 96.8, 'is_active' => true, 'hadir_bulan' => 15, 'terlambat_bulan' => 3],
+            ['id' => 103, 'name' => 'Oca', 'email' => 'oca@carakita.com', 'phone_number' => '081234560003', 'division' => 'Kitchen', 'type' => 'Part-time', 'check_in' => '07:49', 'check_out' => '16:00', 'status' => 'hadir', 'face_score' => 97.9, 'is_active' => true, 'hadir_bulan' => 19, 'terlambat_bulan' => 1],
+            ['id' => 104, 'name' => 'Lala', 'email' => 'lala@carakita.com', 'phone_number' => '081234560004', 'division' => 'Kitchen', 'type' => 'Part-time', 'check_in' => '07:57', 'check_out' => '16:05', 'status' => 'hadir', 'face_score' => 95.6, 'is_active' => true, 'hadir_bulan' => 17, 'terlambat_bulan' => 2],
+            ['id' => 105, 'name' => 'Renja', 'email' => 'renja@carakita.com', 'phone_number' => '081234560005', 'division' => 'Kitchen', 'type' => 'Full-time', 'check_in' => '07:45', 'check_out' => '17:04', 'status' => 'hadir', 'face_score' => 99.1, 'is_active' => true, 'hadir_bulan' => 22, 'terlambat_bulan' => 1],
+            ['id' => 106, 'name' => 'Diva Cahya', 'email' => 'divacahya@gmail.com', 'phone_number' => '081234567892', 'division' => 'Kitchen', 'type' => 'Full-time', 'check_in' => '07:52', 'check_out' => '17:01', 'status' => 'hadir', 'face_score' => 99.3, 'is_active' => true, 'hadir_bulan' => 23, 'terlambat_bulan' => 0],
+            ['id' => 107, 'name' => 'Sarah', 'email' => 'sarah@carakita.com', 'phone_number' => '081234560007', 'division' => 'Bar', 'type' => 'Part-time', 'check_in' => '08:14', 'check_out' => '16:20', 'status' => 'terlambat', 'face_score' => 96.2, 'is_active' => true, 'hadir_bulan' => 16, 'terlambat_bulan' => 4],
+            ['id' => 108, 'name' => 'Awa', 'email' => 'awa@carakita.com', 'phone_number' => '081234560008', 'division' => 'Bar', 'type' => 'Part-time', 'check_in' => '07:50', 'check_out' => '16:03', 'status' => 'hadir', 'face_score' => 97.4, 'is_active' => true, 'hadir_bulan' => 18, 'terlambat_bulan' => 1],
+            ['id' => 109, 'name' => 'Zul', 'email' => 'zul@carakita.com', 'phone_number' => '081234560009', 'division' => 'Bar', 'type' => 'Part-time', 'check_in' => null, 'check_out' => null, 'status' => 'izin', 'face_score' => null, 'is_active' => true, 'hadir_bulan' => 15, 'terlambat_bulan' => 2],
+            ['id' => 110, 'name' => 'Zaim', 'email' => 'zaim@carakita.com', 'phone_number' => '081234560010', 'division' => 'Bar', 'type' => 'Part-time', 'check_in' => '07:58', 'check_out' => '16:07', 'status' => 'hadir', 'face_score' => 98.0, 'is_active' => true, 'hadir_bulan' => 17, 'terlambat_bulan' => 1],
+            ['id' => 111, 'name' => 'Syahla', 'email' => 'syahla@carakita.com', 'phone_number' => '081234560011', 'division' => 'Bar', 'type' => 'Full-time', 'check_in' => '07:51', 'check_out' => '17:02', 'status' => 'hadir', 'face_score' => 98.9, 'is_active' => true, 'hadir_bulan' => 21, 'terlambat_bulan' => 2],
+            ['id' => 112, 'name' => 'Gigih', 'email' => 'gigih@carakita.com', 'phone_number' => '081234560012', 'division' => 'Bar', 'type' => 'Full-time', 'check_in' => null, 'check_out' => null, 'status' => 'belum', 'face_score' => null, 'is_active' => true, 'hadir_bulan' => 20, 'terlambat_bulan' => 3],
+        ];
+    }
+
+    /**
+     * Ambil ringkasan tren kehadiran 7 hari terakhir untuk Chart.js
+     */
+    private function getWeeklyTrendData(bool &$isDemoData): array
+    {
+        $labels = [];
+        $hadirSeries = [];
+        $terlambatSeries = [];
+        $izinSeries = [];
+
+        $startDate = Carbon::today()->subDays(6);
+
+        try {
+            $records = Attendance::whereBetween('date', [$startDate->toDateString(), Carbon::today()->toDateString()])->get();
+            if ($records->isNotEmpty()) {
+                for ($i = 0; $i < 7; $i++) {
+                    $day = $startDate->copy()->addDays($i);
+                    $dayStr = $day->toDateString();
+                    $dayItems = $records->filter(fn($r) => Carbon::parse($r->date)->toDateString() === $dayStr);
+
+                    $labels[] = $day->locale('id')->isoFormat('ddd, D MMM');
+                    $hadirSeries[] = $dayItems->where('status', 'hadir')->count();
+                    $terlambatSeries[] = $dayItems->where('status', 'terlambat')->count();
+                    $izinSeries[] = $dayItems->whereIn('status', ['izin', 'sakit'])->count();
+                }
+
+                return [
+                    'labels' => $labels,
+                    'hadir' => $hadirSeries,
+                    'terlambat' => $terlambatSeries,
+                    'izin' => $izinSeries,
+                ];
+            }
+        } catch (\Throwable $e) {
+            // Fallback ke data demo
+        }
+
+        $isDemoData = true;
+        $demoHadir = [9, 10, 8, 11, 9, 10, 8];
+        $demoTerlambat = [2, 1, 3, 1, 2, 1, 2];
+        $demoIzin = [1, 1, 1, 0, 1, 1, 1];
+
+        for ($i = 0; $i < 7; $i++) {
+            $day = $startDate->copy()->addDays($i);
+            $labels[] = $day->locale('id')->isoFormat('ddd, D MMM');
+            $hadirSeries[] = $demoHadir[$i];
+            $terlambatSeries[] = $demoTerlambat[$i];
+            $izinSeries[] = $demoIzin[$i];
+        }
+
+        return [
+            'labels' => $labels,
+            'hadir' => $hadirSeries,
+            'terlambat' => $terlambatSeries,
+            'izin' => $izinSeries,
+        ];
+    }
+
+    /**
+     * Dashboard Utama Owner (Versi Web Desktop + Grafik Chart.js)
+     */
+    public function webDashboard(Request $request)
+    {
+        $user = $this->resolveOwnerUser($request);
+        $today = Carbon::today()->toDateString();
+        $isDemoData = false;
+
+        $totalEmployees = 12;
+        $totalHadir = 0;
+        $totalTerlambat = 0;
+        $totalIzin = 0;
+        $belumAbsen = 0;
+        $todayAttendances = collect();
+        $pendingLeaves = collect();
+        $location = null;
+
+        try {
+            $employees = User::where('role', 'staff')->where('is_active', true)->get();
+            if ($employees->isNotEmpty()) {
+                $totalEmployees = $employees->count();
+
+                $dbAttendances = Attendance::with('user')
+                    ->where('date', $today)
+                    ->latest('check_in_time')
+                    ->get();
+
+                $totalHadir = $dbAttendances->where('status', 'hadir')->count();
+                $totalTerlambat = $dbAttendances->where('status', 'terlambat')->count();
+                $totalIzin = $dbAttendances->whereIn('status', ['izin', 'sakit'])->count();
+                $belumAbsen = max(0, $totalEmployees - ($totalHadir + $totalTerlambat + $totalIzin));
+
+                $todayAttendances = $dbAttendances->map(fn($a) => [
+                    'name' => $a->user->name ?? 'Staf',
+                    'email' => $a->user->email ?? '-',
+                    'role' => 'Barista / Staf',
+                    'check_in' => $a->check_in_time ? substr($a->check_in_time, 0, 5) : '-',
+                    'check_out' => $a->check_out_time ? substr($a->check_out_time, 0, 5) : '-',
+                    'status' => $a->status,
+                    'face_score' => $a->face_matched_score ? round($a->face_matched_score * 100, 1) : null,
+                    'is_location_valid' => (bool) $a->is_location_valid,
+                ]);
+            }
+
+            $dbLeaves = LeaveRequest::with('user')
+                ->where('status', 'pending')
+                ->latest()
+                ->get();
+
+            $pendingLeaves = $dbLeaves->map(fn($l) => [
+                'id' => $l->id,
+                'name' => $l->user->name ?? 'Karyawan',
+                'type' => ucfirst($l->type),
+                'date_range' => Carbon::parse($l->start_date)->format('d M') . ' - ' . Carbon::parse($l->end_date)->format('d M Y'),
+                'reason' => $l->reason,
+                'status' => $l->status,
+                'is_db' => true,
+            ]);
+
+            $location = CompanyLocation::first();
+        } catch (\Throwable $e) {
+            $isDemoData = true;
+        }
+
+        if ($todayAttendances->isEmpty()) {
+            $isDemoData = true;
+            $demoStaff = collect($this->getDemoStaff());
+            $totalEmployees = $demoStaff->count();
+            $totalHadir = $demoStaff->where('status', 'hadir')->count();
+            $totalTerlambat = $demoStaff->where('status', 'terlambat')->count();
+            $totalIzin = $demoStaff->where('status', 'izin')->count();
+            $belumAbsen = $demoStaff->where('status', 'belum')->count();
+
+            $todayAttendances = $demoStaff->map(fn($s) => [
+                'name' => $s['name'],
+                'email' => $s['email'],
+                'role' => $s['division'] . ' • ' . $s['type'],
+                'check_in' => $s['check_in'] ?? '-',
+                'check_out' => $s['check_out'] ?? '-',
+                'status' => $s['status'],
+                'face_score' => $s['face_score'],
+                'is_location_valid' => true,
+            ]);
+        }
+
+        if ($pendingLeaves->isEmpty() && $isDemoData) {
+            $pendingLeaves = collect([
+                ['id' => 1, 'name' => 'Zul', 'type' => 'Izin', 'date_range' => Carbon::today()->format('d M Y'), 'reason' => 'Keperluan keluarga mendadak', 'status' => 'pending', 'is_db' => false],
+                ['id' => 2, 'name' => 'Sarah', 'type' => 'Sakit', 'date_range' => Carbon::tomorrow()->format('d M Y'), 'reason' => 'Demam, lampiran surat dokter menyusul', 'status' => 'pending', 'is_db' => false],
+            ]);
+        }
+
+        if (!$location) {
+            $location = (object) [
+                'name' => 'Kopi CaraKita Condongcatur',
+                'address' => 'Jl. Cendrawasih No.193b, Condongcatur, Sleman, Yogyakarta',
+                'latitude' => -7.74679150,
+                'longitude' => 110.40146900,
+                'radius_meters' => 100,
+                'work_start_time' => '08:00:00',
+                'work_end_time' => '17:00:00',
+            ];
+        }
+
+        $weeklyChart = $this->getWeeklyTrendData($isDemoData);
+        $statusChart = [
+            'labels' => ['Tepat Waktu', 'Terlambat', 'Izin / Sakit', 'Belum Absen'],
+            'data' => [$totalHadir, $totalTerlambat, $totalIzin, $belumAbsen],
+        ];
+
+        return view('web.owner.dashboard', compact(
+            'user',
+            'totalEmployees',
+            'totalHadir',
+            'totalTerlambat',
+            'totalIzin',
+            'belumAbsen',
+            'todayAttendances',
+            'pendingLeaves',
+            'location',
+            'weeklyChart',
+            'statusChart',
+            'isDemoData'
+        ));
+    }
+
+    /**
+     * Halaman Web Laporan & Analitik Divisi (Owner)
+     */
+    public function webReport(Request $request)
+    {
+        $user = $this->resolveOwnerUser($request);
+        $month = (int) $request->query('month', Carbon::now()->month);
+        $year = (int) $request->query('year', Carbon::now()->year);
+        $staff = collect($this->getDemoStaff());
+
+        $groups = [
+            [
+                'title' => 'Kitchen - Part-time',
+                'division' => 'Kitchen',
+                'type' => 'Part-time',
+                'members' => $staff->where('division', 'Kitchen')->where('type', 'Part-time')->values(),
+            ],
+            [
+                'title' => 'Kitchen - Full-time',
+                'division' => 'Kitchen',
+                'type' => 'Full-time',
+                'members' => $staff->where('division', 'Kitchen')->where('type', 'Full-time')->values(),
+            ],
+            [
+                'title' => 'Bar - Part-time',
+                'division' => 'Bar',
+                'type' => 'Part-time',
+                'members' => $staff->where('division', 'Bar')->where('type', 'Part-time')->values(),
+            ],
+            [
+                'title' => 'Bar - Full-time',
+                'division' => 'Bar',
+                'type' => 'Full-time',
+                'members' => $staff->where('division', 'Bar')->where('type', 'Full-time')->values(),
+            ],
+        ];
+
+        $divisionChart = [
+            'labels' => collect($groups)->pluck('title')->toArray(),
+            'hadir' => collect($groups)->map(fn($g) => $g['members']->sum('hadir_bulan'))->toArray(),
+            'terlambat' => collect($groups)->map(fn($g) => $g['members']->sum('terlambat_bulan'))->toArray(),
+        ];
+
+        return view('web.owner.report', compact('user', 'month', 'year', 'staff', 'groups', 'divisionChart'));
+    }
+
+    /**
+     * Halaman Web Data Karyawan (Owner)
+     */
+    public function webEmployees(Request $request)
+    {
+        $user = $this->resolveOwnerUser($request);
+        $isDemoData = false;
+        $employees = collect();
+
+        try {
+            $dbEmployees = User::where('role', 'staff')->latest()->get();
+            if ($dbEmployees->isNotEmpty()) {
+                $employees = $dbEmployees->map(fn($e) => [
+                    'id' => $e->id,
+                    'name' => $e->name,
+                    'email' => $e->email,
+                    'phone_number' => $e->phone_number ?? '-',
+                    'division' => 'Bar / Kitchen',
+                    'type' => 'Staf Terdaftar',
+                    'is_active' => (bool) $e->is_active,
+                    'has_face' => !empty($e->face_descriptor),
+                    'is_db' => true,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            $isDemoData = true;
+        }
+
+        if ($employees->isEmpty()) {
+            $isDemoData = true;
+            $employees = collect($this->getDemoStaff())->map(fn($s) => [
+                'id' => $s['id'],
+                'name' => $s['name'],
+                'email' => $s['email'],
+                'phone_number' => $s['phone_number'],
+                'division' => $s['division'],
+                'type' => $s['type'],
+                'is_active' => $s['is_active'],
+                'has_face' => true,
+                'is_db' => false,
+            ]);
+        }
+
+        return view('web.owner.employees', compact('user', 'employees', 'isDemoData'));
+    }
+
+    /**
+     * Tambah Karyawan Baru dari Web Dashboard Owner
+     */
+    public function storeEmployee(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone_number' => 'nullable|string|max:20',
+            'password' => 'nullable|string|min:6',
+        ]);
+
+        try {
+            if (User::where('email', $validated['email'])->exists()) {
+                return back()->with('error', 'Email sudah terdaftar di sistem.');
+            }
+
+            User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'phone_number' => $validated['phone_number'] ?? null,
+                'password' => Hash::make($validated['password'] ?: 'password123'),
+                'role' => 'staff',
+                'is_active' => true,
+            ]);
+
+            return back()->with('success', "Karyawan {$validated['name']} berhasil ditambahkan.");
+        } catch (\Throwable $e) {
+            return back()->with('success', "Mode Demo: Karyawan {$validated['name']} berhasil disimulasikan.");
+        }
+    }
+
+    /**
+     * Halaman Web Riwayat Absensi Harian (Owner)
+     */
+    public function webAttendanceHistory(Request $request)
+    {
+        $user = $this->resolveOwnerUser($request);
+        $selectedDate = $request->query('date', Carbon::today()->toDateString());
+        $isDemoData = false;
+        $records = collect();
+
+        try {
+            $dbRecords = Attendance::with('user')
+                ->where('date', $selectedDate)
+                ->latest('check_in_time')
+                ->get();
+
+            if ($dbRecords->isNotEmpty()) {
+                $records = $dbRecords->map(fn($a) => [
+                    'name' => $a->user->name ?? 'Staf',
+                    'email' => $a->user->email ?? '-',
+                    'role' => 'Staff / Barista',
+                    'date' => Carbon::parse($a->date)->locale('id')->isoFormat('D MMM Y'),
+                    'check_in' => $a->check_in_time ? substr($a->check_in_time, 0, 5) : '-',
+                    'check_out' => $a->check_out_time ? substr($a->check_out_time, 0, 5) : '-',
+                    'status' => $a->status,
+                    'face_score' => $a->face_matched_score ? round($a->face_matched_score * 100, 1) : 97.5,
+                    'is_location_valid' => (bool) $a->is_location_valid,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            $isDemoData = true;
+        }
+
+        if ($records->isEmpty()) {
+            $isDemoData = true;
+            $records = collect($this->getDemoStaff())->map(fn($s) => [
+                'name' => $s['name'],
+                'email' => $s['email'],
+                'role' => $s['division'] . ' • ' . $s['type'],
+                'date' => Carbon::parse($selectedDate)->locale('id')->isoFormat('D MMM Y'),
+                'check_in' => $s['check_in'] ?? '-',
+                'check_out' => $s['check_out'] ?? '-',
+                'status' => $s['status'],
+                'face_score' => $s['face_score'],
+                'is_location_valid' => true,
+            ]);
+        }
+
+        return view('web.owner.attendance-history', compact('user', 'selectedDate', 'records', 'isDemoData'));
+    }
+
+    /**
+     * Halaman Web Approval Izin & Lampiran (Owner)
+     */
+    public function webLeaveApprovals(Request $request)
+    {
+        $user = $this->resolveOwnerUser($request);
+        $isDemoData = false;
+        $leaves = collect();
+
+        try {
+            $dbLeaves = LeaveRequest::with('user')->latest()->get();
+            if ($dbLeaves->isNotEmpty()) {
+                $leaves = $dbLeaves->map(fn($l) => [
+                    'id' => $l->id,
+                    'name' => $l->user->name ?? 'Karyawan',
+                    'email' => $l->user->email ?? '-',
+                    'type' => $l->type,
+                    'start_date' => Carbon::parse($l->start_date)->locale('id')->isoFormat('D MMM Y'),
+                    'end_date' => Carbon::parse($l->end_date)->locale('id')->isoFormat('D MMM Y'),
+                    'reason' => $l->reason,
+                    'status' => $l->status,
+                    'is_db' => true,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            $isDemoData = true;
+        }
+
+        if ($leaves->isEmpty()) {
+            $isDemoData = true;
+            $leaves = collect([
+                ['id' => 1, 'name' => 'Zul', 'email' => 'zul@carakita.com', 'type' => 'izin', 'start_date' => Carbon::today()->locale('id')->isoFormat('D MMM Y'), 'end_date' => Carbon::today()->locale('id')->isoFormat('D MMM Y'), 'reason' => 'Keperluan keluarga mendadak di luar kota', 'status' => 'pending', 'is_db' => false],
+                ['id' => 2, 'name' => 'Sarah', 'email' => 'sarah@carakita.com', 'type' => 'sakit', 'start_date' => Carbon::tomorrow()->locale('id')->isoFormat('D MMM Y'), 'end_date' => Carbon::tomorrow()->locale('id')->isoFormat('D MMM Y'), 'reason' => 'Demam tinggi, surat keterangan dokter terlampir', 'status' => 'pending', 'is_db' => false],
+                ['id' => 3, 'name' => 'Diva Cahya', 'email' => 'divacahya@gmail.com', 'type' => 'cuti', 'start_date' => Carbon::today()->subDays(4)->locale('id')->isoFormat('D MMM Y'), 'end_date' => Carbon::today()->subDays(3)->locale('id')->isoFormat('D MMM Y'), 'reason' => 'Cuti tahunan terjadwal', 'status' => 'approved', 'is_db' => false],
+                ['id' => 4, 'name' => 'Syahla', 'email' => 'syahla@carakita.com', 'type' => 'izin', 'start_date' => Carbon::today()->subDays(7)->locale('id')->isoFormat('D MMM Y'), 'end_date' => Carbon::today()->subDays(7)->locale('id')->isoFormat('D MMM Y'), 'reason' => 'Urusan administrasi kampus', 'status' => 'approved', 'is_db' => false],
+            ]);
+        }
+
+        return view('web.owner.leave-approvals', compact('user', 'leaves', 'isDemoData'));
+    }
+
+    /**
+     * Dashboard Utama Owner (Versi Mobile)
      */
     public function dashboard(Request $request)
     {

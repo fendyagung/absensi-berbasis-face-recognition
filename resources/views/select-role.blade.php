@@ -68,6 +68,12 @@
                class="w-full py-3 bg-[#F99C19] hover:bg-[#E28608] active:scale-98 text-white font-black text-xs sm:text-sm tracking-widest rounded-full shadow-md text-center transition-all duration-200">
                 STAFF
             </a>
+
+            <!-- WEB VERSION LINK -->
+            <a href="{{ route('web.login') }}"
+               class="pt-2 text-[11px] font-bold text-neutral-600 hover:text-[#E28608] underline underline-offset-4 transition">
+                💻 Buka Versi Web Desktop (Owner & Finance)
+            </a>
         </div>
     </div>
 

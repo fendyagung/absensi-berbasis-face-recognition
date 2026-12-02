@@ -100,6 +100,12 @@
 
             <!-- Screen Selector Tabs -->
             <nav class="flex items-center flex-wrap gap-2 text-xs font-semibold">
+                <a href="{{ route('web.owner.dashboard') }}" 
+                   class="px-3.5 py-1.5 rounded-full transition flex items-center gap-1.5 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 font-bold">
+                    <span>💻</span>
+                    <span>Versi Web + Grafik</span>
+                </a>
+
                 <a href="{{ route('canvas') }}" 
                    class="px-3.5 py-1.5 rounded-full transition flex items-center gap-1.5 {{ request()->routeIs('canvas') ? 'bg-amber-400 text-black shadow-sm font-bold ring-2 ring-amber-300' : 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700' }}">
                     <span>🖼️</span>

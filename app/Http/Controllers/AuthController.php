@@ -21,6 +21,16 @@ class AuthController extends Controller
     }
 
     /**
+     * Tampilkan form Login Versi Web Desktop
+     */
+    public function showWebLogin(Request $request)
+    {
+        return view('web.login', [
+            'role' => $request->query('role', 'owner')
+        ]);
+    }
+
+    /**
      * Proses Login
      */
     public function login(Request $request)
@@ -32,6 +42,7 @@ class AuthController extends Controller
 
         $remember = $request->boolean('remember');
         $requestedRole = $request->input('role', 'staff');
+        $isWebMode = $request->input('mode') === 'web';
         $dbAvailable = true;
 
         try {
@@ -45,7 +56,7 @@ class AuthController extends Controller
                     return back()->withErrors(['email' => 'Akun Anda dinonaktifkan. Silakan hubungi Owner.'])->withInput();
                 }
 
-                return $this->redirectBasedOnRole($user);
+                return $this->redirectBasedOnRole($user, $isWebMode);
             }
         } catch (\Throwable $e) {
             $dbAvailable = false;
@@ -80,7 +91,7 @@ class AuthController extends Controller
                     'is_active' => true,
                 ];
                 $request->session()->put('demo_user', $demoUser);
-                return redirect()->route('owner.dashboard');
+                return redirect()->route($isWebMode ? 'web.owner.dashboard' : 'owner.dashboard');
             }
 
             if ($requestedRole === 'finance' || str_contains($emailLower, 'finance')) {
@@ -92,7 +103,7 @@ class AuthController extends Controller
                     'is_active' => true,
                 ];
                 $request->session()->put('demo_user', $demoUser);
-                return redirect()->route('finance.dashboard');
+                return redirect()->route($isWebMode ? 'web.finance.dashboard' : 'finance.dashboard');
             }
 
             $demoUser = [
@@ -204,12 +215,12 @@ class AuthController extends Controller
     /**
      * Pengalihan rute berdasarkan role
      */
-    protected function redirectBasedOnRole(User $user)
+    protected function redirectBasedOnRole(User $user, bool $isWebMode = false)
     {
         if ($user->isOwner()) {
-            return redirect()->route('owner.dashboard');
+            return redirect()->route($isWebMode ? 'web.owner.dashboard' : 'owner.dashboard');
         } elseif ($user->isFinance()) {
-            return redirect()->route('finance.dashboard');
+            return redirect()->route($isWebMode ? 'web.finance.dashboard' : 'finance.dashboard');
         }
 
         return redirect()->route('staff.dashboard');

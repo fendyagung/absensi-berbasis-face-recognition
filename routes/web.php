@@ -144,6 +144,26 @@ Route::get('/owner/leave-detail', function () {
 // Ekspor Excel / CSV Keuangan (Demo & Public Preview)
 Route::get('/finance/export', [FinanceController::class, 'export'])->name('finance.export');
 
+// ================= VERSI WEB DESKTOP (OWNER & FINANCE + GRAFIK) =================
+Route::prefix('web')->name('web.')->group(function () {
+    Route::get('/', function () {
+        return redirect()->route('web.owner.dashboard');
+    })->name('index');
+
+    Route::get('/login', [AuthController::class, 'showWebLogin'])->name('login');
+
+    // Web Owner
+    Route::get('/owner/dashboard', [OwnerController::class, 'webDashboard'])->name('owner.dashboard');
+    Route::get('/owner/report', [OwnerController::class, 'webReport'])->name('owner.report');
+    Route::get('/owner/employees', [OwnerController::class, 'webEmployees'])->name('owner.employees');
+    Route::post('/owner/employees', [OwnerController::class, 'storeEmployee'])->name('owner.employees.store');
+    Route::get('/owner/attendance-history', [OwnerController::class, 'webAttendanceHistory'])->name('owner.attendance-history');
+    Route::get('/owner/leave-approvals', [OwnerController::class, 'webLeaveApprovals'])->name('owner.leave-approvals');
+
+    // Web Finance
+    Route::get('/finance/dashboard', [FinanceController::class, 'webDashboard'])->name('finance.dashboard');
+});
+
 
 // ================= AUTHENTICATED ROUTES =================
 Route::middleware('auth.demo')->group(function () {
