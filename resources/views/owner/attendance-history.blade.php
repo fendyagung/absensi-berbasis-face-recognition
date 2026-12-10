@@ -66,7 +66,7 @@
 
             <!-- Date & Count Subheader matching Figma -->
             <div class="flex items-center justify-between text-[11px] font-bold text-neutral-800 pb-2">
-                <span>14 Desember 2022</span>
+                <span>{{ \Carbon\Carbon::now()->locale('id')->isoFormat('D MMMM Y') }}</span>
                 <span class="text-[10px] text-neutral-400 font-normal">12 karyawan</span>
             </div>
 

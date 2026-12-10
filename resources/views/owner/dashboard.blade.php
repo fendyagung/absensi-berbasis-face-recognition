@@ -63,7 +63,7 @@
 
             <!-- Name & Role -->
             <h2 class="text-xs sm:text-sm font-black text-white tracking-wide uppercase">
-                Hello, FRANSISKUS HERDYAN!
+                Hello, {{ strtoupper($user->name ?? 'FRANSISKUS HERDYAN') }}!
             </h2>
             <p class="text-[11px] text-neutral-300 font-bold mt-0.5 tracking-wider uppercase">
                 OWNER
@@ -73,7 +73,7 @@
         <!-- Date & Time Row -->
         <div class="text-center py-2.5">
             <span class="text-[10px] font-medium text-neutral-400">
-                Senin, 11 November 2026 | 00:00:25 WIB
+                {{ \Carbon\Carbon::now()->locale('id')->isoFormat('dddd, D MMMM Y') }} | <span id="liveClockOwner">{{ \Carbon\Carbon::now()->format('H:i:s') }}</span> WIB
             </span>
         </div>
 
@@ -141,6 +141,20 @@
                     <span class="text-[10px] font-bold text-neutral-800">History</span>
                 </a>
             </div>
+
+            <!-- Quick Management Links for Owner Demo -->
+            <div class="grid grid-cols-2 gap-2.5 mt-3">
+                <a href="{{ route('owner.employees') }}"
+                   class="px-3 py-2 rounded-xl bg-neutral-50 hover:bg-amber-50 border border-neutral-200/80 hover:border-amber-300 flex items-center justify-between text-[11px] font-bold text-neutral-700 transition">
+                    <span>👥 Data Karyawan</span>
+                    <span class="text-[#F99C19]">→</span>
+                </a>
+                <a href="{{ route('owner.leave-approvals') }}"
+                   class="px-3 py-2 rounded-xl bg-neutral-50 hover:bg-amber-50 border border-neutral-200/80 hover:border-amber-300 flex items-center justify-between text-[11px] font-bold text-neutral-700 transition">
+                    <span>📋 Approval Izin</span>
+                    <span class="text-[#F99C19]">→</span>
+                </a>
+            </div>
         </div>
 
         <div class="h-2"></div>
@@ -157,32 +171,36 @@
             <span class="text-xs font-black text-neutral-900 tracking-wider">CK AI</span>
         </div>
 
-        <!-- Center Question Greeting matching Figma -->
-        <div class="flex-1 flex flex-col items-center justify-center text-center my-auto px-4">
+        <!-- Center Question Greeting & Chat History matching Figma -->
+        <div id="ckAiGreeting" class="flex-1 flex flex-col items-center justify-center text-center my-auto px-4">
             <h1 class="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight leading-snug">
                 What would you like<br>to ask today?
             </h1>
         </div>
 
+        <div id="ckAiMessages" class="hidden flex-1 overflow-y-auto no-scrollbar space-y-3 py-2"></div>
+
         <!-- Floating Prompt / Action Card matching Figma -->
         <div class="w-full bg-neutral-50 border border-neutral-200/90 rounded-2xl p-3.5 shadow-sm space-y-3">
-            <p class="text-xs font-medium text-neutral-700 leading-relaxed">
-                Buatkan saya rekapan daftar masuk absen nama syahla
-            </p>
+            <input id="ckAiInput"
+                   type="text"
+                   value="Buatkan saya rekapan daftar masuk absen nama syahla"
+                   placeholder="Tanyakan rekap presensi karyawan..."
+                   class="w-full bg-transparent text-xs font-medium text-neutral-700 leading-relaxed focus:outline-none">
 
             <div class="flex items-center justify-between pt-1">
                 <div class="flex items-center space-x-2">
-                    <button type="button" class="px-3 py-1 rounded-full text-[10px] font-bold border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 shadow-2xs">
-                        Gambar
+                    <button type="button" onclick="sendCkAiPrompt('Rekap presensi hari ini')" class="px-3 py-1 rounded-full text-[10px] font-bold border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 shadow-2xs">
+                        Hari Ini
                     </button>
-                    <button type="button" class="px-3 py-1 rounded-full text-[10px] font-bold border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 shadow-2xs">
+                    <button type="button" onclick="sendCkAiPrompt('Ekspor laporan PDF/CSV')" class="px-3 py-1 rounded-full text-[10px] font-bold border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50 shadow-2xs">
                         PDF
                     </button>
                 </div>
 
                 <!-- Submit / Send Arrow Button -->
                 <button type="button" 
-                        onclick="alert('CK AI sedang memproses laporan rekapan presensi Syahla...');" 
+                        onclick="sendCkAiPrompt()" 
                         class="w-9 h-9 rounded-full bg-[#F99C19] hover:bg-[#E28608] active:scale-95 text-white flex items-center justify-center shadow-md transition">
                     <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
@@ -214,7 +232,7 @@
             </div>
             <div>
                 <h2 class="text-sm font-black text-neutral-900 uppercase">
-                    FRANSISKUS HERDYAN
+                    {{ strtoupper($user->name ?? 'FRANSISKUS HERDYAN') }}
                 </h2>
                 <a href="#" class="text-[10px] font-bold text-[#F99C19] hover:underline flex items-center gap-1 mt-0.5">
                     <span>edit foto</span>
@@ -234,7 +252,7 @@
                 </div>
                 <div>
                     <span class="text-[10px] text-neutral-400 font-semibold block">Email</span>
-                    <span class="text-xs font-bold text-neutral-800">fransiskus_herdyan@gmail.com</span>
+                    <span class="text-xs font-bold text-neutral-800">{{ $user->email ?? 'fransiskus_herdyan@gmail.com' }}</span>
                 </div>
             </div>
 
@@ -278,7 +296,7 @@
                 </div>
                 <div>
                     <span class="text-[10px] text-neutral-400 font-semibold block">Email Owner</span>
-                    <span class="text-xs font-bold text-neutral-800">fransiskus_herdyan@gmail.com</span>
+                    <span class="text-xs font-bold text-neutral-800">{{ $user->email ?? 'fransiskus_herdyan@gmail.com' }}</span>
                 </div>
             </div>
         </div>
@@ -381,5 +399,42 @@
             }
         });
     }
+
+    function sendCkAiPrompt(preset) {
+        const input = document.getElementById('ckAiInput');
+        const query = (preset || input.value || '').trim();
+        if (!query) return;
+
+        document.getElementById('ckAiGreeting')?.classList.add('hidden');
+        const box = document.getElementById('ckAiMessages');
+        box.classList.remove('hidden');
+
+        const userMsg = document.createElement('div');
+        userMsg.className = 'ml-auto max-w-[85%] rounded-2xl rounded-br-sm bg-[#F99C19] text-white px-3.5 py-2 text-xs font-medium shadow-xs';
+        userMsg.textContent = query;
+        box.appendChild(userMsg);
+
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'mr-auto max-w-[92%] rounded-2xl rounded-bl-sm bg-neutral-100 border border-neutral-200 text-neutral-800 px-3.5 py-2.5 text-xs space-y-1 shadow-2xs';
+        const qLower = query.toLowerCase();
+        if (qLower.includes('syahla')) {
+            aiMsg.innerHTML = '<div class="font-black text-[#F99C19] text-[10px] uppercase">CK AI • Rekap Presensi</div><p class="leading-relaxed"><strong>Syahla (Bar Full-time)</strong>: Total hadir bulan ini <strong>21/24 hari</strong> (19 tepat waktu, 2 terlambat 5-8 menit). Lokasi terverifikasi di Kopi CaraKita Condongcatur.</p>';
+        } else if (qLower.includes('pdf')) {
+            aiMsg.innerHTML = '<div class="font-black text-[#F99C19] text-[10px] uppercase">CK AI • Ekspor Laporan</div><p class="leading-relaxed">Rekap siap diunduh melalui menu <a href="{{ route("finance.export") }}" class="underline font-bold text-amber-700">Download CSV/Excel Payroll</a> atau lihat di menu <strong>Laporan</strong>.</p>';
+        } else {
+            aiMsg.innerHTML = '<div class="font-black text-[#F99C19] text-[10px] uppercase">CK AI • Ringkasan Kedai</div><p class="leading-relaxed">Total staf terdaftar: <strong>{{ $totalEmployees ?? 12 }} karyawan</strong>. Hadir tepat waktu hari ini: <strong>{{ $totalHadir ?? 0 }}</strong>, terlambat: <strong>{{ $totalTerlambat ?? 0 }}</strong>.</p>';
+        }
+        box.appendChild(aiMsg);
+        box.scrollTop = box.scrollHeight;
+        if (!preset) input.value = '';
+    }
+
+    setInterval(() => {
+        const el = document.getElementById('liveClockOwner');
+        if (el) {
+            const now = new Date();
+            el.textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+        }
+    }, 1000);
 </script>
 @endpush

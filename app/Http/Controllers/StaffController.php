@@ -21,37 +21,51 @@ class StaffController extends Controller
         $today = Carbon::today()->toDateString();
         $currentTab = $request->query('tab', 'home');
 
-        // Presensi hari ini
-        $todayAttendance = Attendance::where('user_id', $user->id)
-            ->where('date', $today)
-            ->first();
+        $todayAttendance = null;
+        $attendancesThisMonth = collect();
+        $totalHadir = 0;
+        $totalTerlambat = 0;
+        $totalIzin = 0;
+        $recentAttendances = collect();
+        $location = null;
 
-        // Ringkasan bulan ini
-        $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
-        $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
+        try {
+            // Presensi hari ini
+            $todayAttendance = Attendance::where('user_id', $user->id)
+                ->where('date', $today)
+                ->first();
 
-        $attendancesThisMonth = Attendance::where('user_id', $user->id)
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
-            ->get();
+            // Ringkasan bulan ini
+            $startOfMonth = Carbon::now()->startOfMonth()->toDateString();
+            $endOfMonth = Carbon::now()->endOfMonth()->toDateString();
 
-        $totalHadir = $attendancesThisMonth->whereIn('status', ['hadir', 'terlambat'])->count();
-        $totalTerlambat = $attendancesThisMonth->where('status', 'terlambat')->count();
-        $totalIzin = LeaveRequest::where('user_id', $user->id)
-            ->where('status', 'approved')
-            ->whereBetween('start_date', [$startOfMonth, $endOfMonth])
-            ->count();
+            $attendancesThisMonth = Attendance::where('user_id', $user->id)
+                ->whereBetween('date', [$startOfMonth, $endOfMonth])
+                ->get();
 
-        // Riwayat 5 hari terakhir
-        $recentAttendances = Attendance::where('user_id', $user->id)
-            ->orderBy('date', 'desc')
-            ->take(5)
-            ->get();
+            $totalHadir = $attendancesThisMonth->whereIn('status', ['hadir', 'terlambat'])->count();
+            $totalTerlambat = $attendancesThisMonth->where('status', 'terlambat')->count();
+            $totalIzin = LeaveRequest::where('user_id', $user->id)
+                ->where('status', 'approved')
+                ->whereBetween('start_date', [$startOfMonth, $endOfMonth])
+                ->count();
 
-        $location = CompanyLocation::first();
+            // Riwayat 5 hari terakhir
+            $recentAttendances = Attendance::where('user_id', $user->id)
+                ->orderBy('date', 'desc')
+                ->take(5)
+                ->get();
+
+            $location = CompanyLocation::first();
+        } catch (\Throwable $e) {
+            // Mode demo saat database offline
+            $totalHadir = $request->session()->get('demo_checked_in') ? 1 : 0;
+        }
 
         return view('staff.dashboard', compact(
             'user',
             'todayAttendance',
+            'attendancesThisMonth',
             'totalHadir',
             'totalTerlambat',
             'totalIzin',

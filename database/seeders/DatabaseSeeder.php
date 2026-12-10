@@ -32,7 +32,18 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'owner@carakita.com'],
             [
-                'name' => 'Owner Carakita',
+                'name' => 'Fransiskus Herdyan',
+                'role' => 'owner',
+                'phone_number' => '081234567890',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'fransiskus_herdyan@gmail.com'],
+            [
+                'name' => 'Fransiskus Herdyan',
                 'role' => 'owner',
                 'phone_number' => '081234567890',
                 'password' => Hash::make('password123'),
@@ -56,7 +67,18 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'staff@carakita.com'],
             [
-                'name' => 'John Doe (Barista)',
+                'name' => 'Diva Cahya',
+                'role' => 'staff',
+                'phone_number' => '081234567892',
+                'password' => Hash::make('password123'),
+                'is_active' => true,
+            ]
+        );
+
+        User::updateOrCreate(
+            ['email' => 'divacahya@gmail.com'],
+            [
+                'name' => 'Diva Cahya',
                 'role' => 'staff',
                 'phone_number' => '081234567892',
                 'password' => Hash::make('password123'),

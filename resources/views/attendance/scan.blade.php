@@ -119,35 +119,50 @@
 
     function captureAndSubmit() {
         const shutter = document.getElementById('shutterBtn');
+        shutter.disabled = true;
         shutter.classList.add('scale-90', 'opacity-75');
+
+        let snapshotDataUrl = "data:image/jpeg;base64,/demoSnapshot";
+        if (video && !video.classList.contains('hidden') && video.videoWidth > 0) {
+            const canvas = document.getElementById('snapshotCanvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            snapshotDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        }
+
+        const fallbackLat = {{ $location->latitude ?? -7.74679150 }};
+        const fallbackLng = {{ $location->longitude ?? 110.40146900 }};
 
         // Geolocation & AJAX Checkin
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (pos) => sendCheckIn(pos.coords.latitude, pos.coords.longitude),
-                (err) => sendCheckIn(-7.7562, 110.4082) // Fallback koordinat kedai Condongcatur
+                (pos) => sendCheckIn(pos.coords.latitude, pos.coords.longitude, snapshotDataUrl),
+                () => sendCheckIn(fallbackLat, fallbackLng, snapshotDataUrl),
+                { timeout: 4000 }
             );
         } else {
-            sendCheckIn(-7.7562, 110.4082);
+            sendCheckIn(fallbackLat, fallbackLng, snapshotDataUrl);
         }
     }
 
-    function sendCheckIn(lat, lng) {
+    function sendCheckIn(lat, lng, snapshotDataUrl) {
         fetch("{{ route('attendance.checkin') }}", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
+                "Accept": "application/json",
                 "X-CSRF-TOKEN": "{{ csrf_token() }}"
             },
             body: JSON.stringify({
-                image: "data:image/jpeg;base64,/demoSnapshot",
+                image: snapshotDataUrl,
                 latitude: lat,
                 longitude: lng,
                 face_score: 0.98
             })
-        }).then(res => res.json()).then(data => {
+        }).then(res => res.json()).then(() => {
             window.location.href = "{{ route('attendance.success') }}";
-        }).catch(err => {
+        }).catch(() => {
             // Redirect langsung ke layar sukses untuk demo Figma
             window.location.href = "{{ route('attendance.success') }}";
         });

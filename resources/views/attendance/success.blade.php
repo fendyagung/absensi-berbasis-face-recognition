@@ -43,7 +43,7 @@
         <div class="w-full max-w-[320px] rounded-3xl border border-neutral-200/80 p-4 flex flex-col items-center text-center shadow-xs bg-white my-auto">
             
             <p class="text-[10px] text-neutral-400 font-semibold mb-2">
-                Berhasil absensi pada tanggal {{ \Carbon\Carbon::now()->isoFormat('DD MMMM YYYY') }}
+                Berhasil absensi pada tanggal {{ \Carbon\Carbon::now()->locale('id')->isoFormat('DD MMMM YYYY') }}
             </p>
 
             <!-- Illustration: Smartphone with Green Checkmark & Character -->
@@ -85,7 +85,7 @@
 
             <!-- Digital Clock: 00:00 -->
             <div class="text-3xl font-black text-neutral-950 tracking-wider my-1">
-                {{ \Carbon\Carbon::now()->format('H:i') }}
+                {{ session('demo_check_in_time') ?? \Carbon\Carbon::now()->format('H:i') }}
             </div>
 
             <!-- Map Location Card Preview matching Figma -->
