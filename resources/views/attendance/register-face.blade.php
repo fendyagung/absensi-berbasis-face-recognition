@@ -37,6 +37,14 @@
 
         <!-- Scanning Beam Animation -->
         <div class="absolute inset-x-4 h-1 bg-gradient-to-r from-transparent via-amber-300 to-transparent animate-pulse pointer-events-none"></div>
+
+        <!-- Camera Retry Banner (Only shown if camera fails) -->
+        <div id="enrollCameraError" class="hidden absolute inset-x-3 bottom-3 z-20 rounded-2xl bg-black/80 backdrop-blur-md p-2.5 text-center text-white">
+            <p id="enrollCameraErrorText" class="text-[10px] text-amber-200 mb-1.5">Kamera belum aktif.</p>
+            <button type="button" onclick="initEnrollCamera()" class="px-3 py-1 rounded-full bg-[#0084FF] hover:bg-blue-600 text-[10px] font-bold text-white transition">
+                Coba Buka Kamera
+            </button>
+        </div>
     </div>
 
     <!-- Bottom Action Pill: Blue Button matching Figma -->
@@ -60,26 +68,66 @@
 </div>
 
 <script>
-    // Inisialisasi Kamera jika didukung browser
     const video = document.getElementById('webcamEnroll');
     const silhouette = document.getElementById('faceSilhouette');
+    const enrollErrorBox = document.getElementById('enrollCameraError');
+    const enrollErrorText = document.getElementById('enrollCameraErrorText');
+    let enrollStream = null;
 
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } })
-            .then(stream => {
-                video.srcObject = stream;
-                video.classList.remove('hidden');
-                silhouette.classList.add('hidden');
-            })
-            .catch(() => {
-                // Fallback graceful
-            });
+    async function initEnrollCamera() {
+        enrollErrorBox.classList.add('hidden');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            enrollErrorText.textContent = window.isSecureContext
+                ? 'Browser tidak mendukung akses kamera.'
+                : 'Kamera butuh HTTPS atau localhost / 127.0.0.1.';
+            enrollErrorBox.classList.remove('hidden');
+            return;
+        }
+
+        if (enrollStream) {
+            enrollStream.getTracks().forEach(t => t.stop());
+            enrollStream = null;
+        }
+
+        try {
+            let stream;
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+            } catch (firstErr) {
+                if (firstErr && (firstErr.name === 'OverconstrainedError' || firstErr.name === 'NotFoundError')) {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                } else {
+                    throw firstErr;
+                }
+            }
+            enrollStream = stream;
+            video.srcObject = stream;
+            video.classList.remove('hidden');
+            silhouette.classList.add('hidden');
+            await video.play();
+        } catch (err) {
+            video.classList.add('hidden');
+            silhouette.classList.remove('hidden');
+            const name = err && err.name ? err.name : '';
+            enrollErrorText.textContent =
+                name === 'NotAllowedError' ? 'Izin kamera ditolak di browser.' :
+                name === 'NotReadableError' ? 'Kamera sedang dipakai aplikasi lain.' :
+                name === 'NotFoundError' ? 'Webcam tidak ditemukan.' :
+                'Kamera belum aktif (' + (name || 'Error') + ').';
+            enrollErrorBox.classList.remove('hidden');
+        }
     }
+
+    initEnrollCamera();
 
     function captureFace() {
         const btn = document.getElementById('btnCapture');
         btn.innerHTML = '<span>Memverifikasi Wajah...</span>';
         btn.classList.add('opacity-75');
+
+        if (enrollStream) {
+            enrollStream.getTracks().forEach(t => t.stop());
+        }
 
         setTimeout(() => {
             alert('Wajah berhasil didaftarkan ke sistem AI Face Biometric Coffee Carakita!');
