@@ -2,13 +2,14 @@
     'statusBarColor' => 'text-black',
     'batteryColor' => 'border-black',
     'homeBarColor' => 'bg-black',
+    'statusTime' => '00:00',
     'id' => null,
 ])
 
 <div {{ $attributes->merge(['class' => 'relative w-[340px] xs:w-[360px] sm:w-[375px] h-[740px] max-h-[92vh] rounded-[44px] overflow-hidden shadow-2xl shadow-black/70 border-[7px] border-neutral-800 flex flex-col bg-white select-none transition-all duration-300 ring-1 ring-white/10']) }} @if($id) id="{{ $id }}" @endif>
     <!-- iOS / Android Style Status Bar -->
     <div class="w-full pt-3 pb-1 px-7 flex items-center justify-between text-xs font-semibold z-20 shrink-0 {{ $statusBarColor }}">
-        <span class="tracking-tight text-[13px] font-bold">9:41</span>
+        <span class="tracking-tight text-[13px] font-bold">{{ $statusTime }}</span>
         
         <div class="flex items-center space-x-1.5">
             <!-- Cellular Signal -->

@@ -1,220 +1,162 @@
 @extends('layouts.app', [
-    'title' => 'Register Karyawan - Coffee Carakita',
+    'title' => 'Sign Up - Create Account Carakita',
     'statusColor' => 'text-neutral-900',
-    'homeBarColor' => 'bg-neutral-900/80',
-    'containerBg' => 'bg-[#FFB800]'
+    'homeBarColor' => 'bg-neutral-900',
+    'containerBg' => 'bg-[#F99C19]'
 ])
 
 @section('content')
-<div class="w-full h-full min-h-[680px] bg-[#FFB800] flex flex-col justify-between">
+<div class="w-full h-full min-h-[680px] sm:min-h-[750px] bg-[#F99C19] flex flex-col justify-between relative select-none">
     
-    <!-- Top Header (Yellow Section) -->
-    <div class="px-7 pt-6 pb-12 flex flex-col justify-between relative">
-        <div class="flex items-center justify-between">
-            <a href="{{ route('login', ['role' => request('role')]) }}" class="w-9 h-9 rounded-full bg-black/10 hover:bg-black/20 flex items-center justify-center transition">
-                <svg class="w-4 h-4 text-neutral-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+    <!-- Top Section: Status Bar + Brand Logo -->
+    <div class="w-full flex flex-col shrink-0">
+        <!-- Status Bar (00:00) -->
+        <div class="w-full pt-3 pb-1 px-7 flex items-center justify-between text-xs font-semibold z-20 text-neutral-900">
+            <span class="tracking-tight text-[13px] font-bold">00:00</span>
+            
+            <div class="flex items-center space-x-1.5">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <rect x="2" y="16" width="3" height="4" rx="1"/>
+                    <rect x="7" y="13" width="3" height="7" rx="1"/>
+                    <rect x="12" y="9" width="3" height="11" rx="1"/>
+                    <rect x="17" y="5" width="3" height="15" rx="1"/>
                 </svg>
-            </a>
-
-            @if(request('role'))
-                <span class="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-black/10 text-neutral-900">
-                    Daftar Sebagai: {{ strtoupper(request('role')) }}
-                </span>
-            @endif
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4zm0 3.5c3.5 0 6.69 1.4 9 3.68L12 19.3 3 11.18c2.31-2.28 5.5-3.68 9-3.68z"/>
+                </svg>
+                <div class="flex items-center space-x-0.5">
+                    <div class="w-5 h-2.5 rounded-[4px] border-[1.5px] border-neutral-900 p-0.5 flex items-center">
+                        <div class="h-full w-full bg-current rounded-[1px]"></div>
+                    </div>
+                    <div class="w-0.5 h-1.5 bg-current rounded-r-sm"></div>
+                </div>
+            </div>
         </div>
 
-        <div class="mt-3">
-            <h1 class="text-2xl sm:text-3xl font-black text-neutral-950 tracking-wide uppercase">
-                REGISTER
-            </h1>
+        <!-- Carakita Logo Header matching Figma -->
+        <div class="w-full flex justify-center items-center pt-2 pb-5 z-10">
+            <x-logo-carakita size="normal" textColor="text-white" :showSubtitle="false" class="scale-90" />
         </div>
     </div>
 
-    <!-- Main White Card Container with Floating Avatar Photo Upload -->
-    <div class="flex-1 bg-white rounded-t-[36px] shadow-2xl px-7 pt-12 pb-5 flex flex-col justify-between relative mt-2">
+    <!-- White Card Container (Sign Up Form) -->
+    <div class="w-full flex-1 bg-white rounded-t-[36px] shadow-2xl px-7 pt-6 pb-4 flex flex-col justify-between z-10">
         
-        <!-- Error Alerts -->
-        @if($errors->any())
-            <div class="p-3 mb-2 rounded-2xl bg-red-50 border border-red-200 text-red-600 text-xs font-semibold flex items-center gap-2">
-                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                </svg>
-                <span>{{ $errors->first() }}</span>
-            </div>
-        @endif
-
-        <!-- Registration Form -->
-        <form action="{{ route('register.post') }}" method="POST" enctype="multipart/form-data" class="space-y-3">
-            @csrf
-            <input type="hidden" name="role" value="{{ request('role', 'staff') }}">
-            <input type="hidden" name="face_descriptor" id="face_descriptor" value="">
-
-            <!-- Circular Avatar Upload Button overlapping yellow header and white card -->
-            <div class="absolute -top-11 left-1/2 transform -translate-x-1/2 z-20">
-                <label for="avatar-input" class="cursor-pointer group block" title="Pilih foto wajah untuk presensi biometrik">
-                    <div id="avatar-preview-container" class="w-22 h-22 rounded-full bg-neutral-100 border-4 border-white shadow-lg flex flex-col items-center justify-center overflow-hidden transition-all group-hover:scale-105 group-hover:bg-neutral-200">
-                        <!-- Default Camera Icon -->
-                        <div id="avatar-icon-placeholder" class="flex flex-col items-center justify-center text-neutral-600">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                        </div>
-                        <!-- Uploaded Image Preview -->
-                        <img id="avatar-preview" src="" alt="Avatar" class="w-full h-full object-cover hidden">
-                    </div>
-                    <input type="file" id="avatar-input" name="avatar" accept="image/*" class="hidden" onchange="previewAvatar(event)">
-                </label>
-            </div>
-            
-            <!-- Name Input -->
-            <div class="space-y-0.5">
-                <label for="name" class="block text-xs font-black text-neutral-900 tracking-wide">
-                    Name
-                </label>
-                <input type="text" 
-                       id="name" 
-                       name="name" 
-                       value="{{ old('name') }}"
-                       placeholder="Your Name, e.g : John Doe" 
-                       class="w-full px-1 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:border-amber-500 focus:outline-none transition"
-                       required>
+        <div>
+            <!-- Heading matching Figma: "Create Account" -->
+            <div class="text-center sm:text-left">
+                <h1 class="text-2xl font-bold text-neutral-900 tracking-tight">
+                    Create <span class="text-[#F99C19]">Account</span>
+                </h1>
+                <p class="text-xs text-neutral-500 mt-1 leading-relaxed">
+                    Enter your information below or sign up using your Google account.
+                </p>
             </div>
 
-            <!-- Email Input -->
-            <div class="space-y-0.5">
-                <label for="reg-email" class="block text-xs font-black text-neutral-900 tracking-wide">
-                    Email
-                </label>
-                <input type="email" 
-                       id="reg-email" 
-                       name="email" 
-                       value="{{ old('email') }}"
-                       placeholder="Your email, e.g : johndoe@gmail.com" 
-                       class="w-full px-1 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:border-amber-500 focus:outline-none transition"
-                       required>
-            </div>
+            <!-- Error Notification -->
+            @if($errors->any())
+                <div class="mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-xs font-medium flex items-center gap-2">
+                    <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>{{ $errors->first() }}</span>
+                </div>
+            @endif
 
-            <!-- Phone Number Input -->
-            <div class="space-y-0.5">
-                <label for="phone" class="block text-xs font-black text-neutral-900 tracking-wide">
-                    Phone Number
-                </label>
-                <input type="tel" 
-                       id="phone" 
-                       name="phone_number" 
-                       value="{{ old('phone_number') }}"
-                       placeholder="Your phone number, e.g : +01 112 xxx xxx" 
-                       class="w-full px-1 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:border-amber-500 focus:outline-none transition"
-                       required>
-            </div>
+            <!-- Registration Form -->
+            <form action="{{ route('register.post') }}" method="POST" class="mt-5 space-y-3.5">
+                @csrf
+                <input type="hidden" name="role" value="{{ request('role', 'staff') }}">
 
-            <!-- Password Input -->
-            <div class="space-y-0.5">
-                <label for="reg-password" class="block text-xs font-black text-neutral-900 tracking-wide">
-                    Password
-                </label>
-                <div class="relative flex items-center">
+                <!-- 1. Username Input -->
+                <div class="w-full px-3.5 py-3 bg-white border border-neutral-300 rounded-xl flex items-center space-x-3 focus-within:border-[#F99C19] focus-within:ring-1 focus-within:ring-[#F99C19] transition">
+                    <!-- User Icon -->
+                    <svg class="w-5 h-5 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                    </svg>
+                    <input type="text" 
+                           name="name" 
+                           value="{{ old('name') }}" 
+                           placeholder="Username" 
+                           class="w-full text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent focus:outline-none" 
+                           required>
+                </div>
+
+                <!-- 2. Email Address Input -->
+                <div class="w-full px-3.5 py-3 bg-white border border-neutral-300 rounded-xl flex items-center space-x-3 focus-within:border-[#F99C19] focus-within:ring-1 focus-within:ring-[#F99C19] transition">
+                    <!-- Email Icon -->
+                    <svg class="w-5 h-5 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    <input type="email" 
+                           name="email" 
+                           value="{{ old('email') }}" 
+                           placeholder="Email Address" 
+                           class="w-full text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent focus:outline-none" 
+                           required>
+                </div>
+
+                <!-- 3. Password Input -->
+                <div class="w-full px-3.5 py-3 bg-white border border-neutral-300 rounded-xl flex items-center space-x-3 focus-within:border-[#F99C19] focus-within:ring-1 focus-within:ring-[#F99C19] transition">
+                    <!-- Key Icon -->
+                    <svg class="w-5 h-5 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                    </svg>
                     <input type="password" 
-                           id="reg-password" 
                            name="password" 
-                           placeholder="Your password, at least 8 character." 
-                           class="w-full px-1 py-1.5 pr-8 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:border-amber-500 focus:outline-none transition"
+                           placeholder="Password" 
+                           class="w-full text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent focus:outline-none" 
                            required>
-                    <button type="button" 
-                            onclick="toggleRegPassword('reg-password', this)" 
-                            class="absolute right-1 text-neutral-400 hover:text-neutral-600 focus:outline-none p-1">
-                        <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                        </svg>
-                        <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
-                        </svg>
+                </div>
+
+                <!-- Continue Button matching Figma -->
+                <div class="pt-2">
+                    <button type="submit" 
+                            class="w-full py-3.5 bg-[#F99C19] hover:bg-[#E28608] active:scale-98 text-white font-bold text-xs sm:text-sm tracking-wide rounded-xl shadow-md transition-all text-center">
+                        Continue
                     </button>
                 </div>
+            </form>
+
+            <!-- Social Divider: Or signup with -->
+            <div class="mt-5 relative flex items-center justify-center">
+                <div class="border-t border-neutral-200 w-full"></div>
+                <span class="bg-white px-3 text-[11px] text-neutral-400 font-medium whitespace-nowrap">
+                    Or signup with
+                </span>
+                <div class="border-t border-neutral-200 w-full"></div>
             </div>
 
-            <!-- Confirm Password Input -->
-            <div class="space-y-0.5">
-                <label for="confirm-password" class="block text-xs font-black text-neutral-900 tracking-wide">
-                    Confirm Password
-                </label>
-                <div class="relative flex items-center">
-                    <input type="password" 
-                           id="confirm-password" 
-                           name="password_confirmation" 
-                           placeholder="Re-type your password" 
-                           class="w-full px-1 py-1.5 pr-8 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:border-amber-500 focus:outline-none transition"
-                           required>
-                    <button type="button" 
-                            onclick="toggleRegPassword('confirm-password', this)" 
-                            class="absolute right-1 text-neutral-400 hover:text-neutral-600 focus:outline-none p-1">
-                        <svg class="w-4 h-4 eye-open" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                        </svg>
-                        <svg class="w-4 h-4 eye-closed hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Submit Register Button -->
-            <div class="pt-3">
-                <button type="submit" 
-                        class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-extrabold text-sm tracking-wider rounded-full shadow-lg shadow-orange-500/25 transition-all transform active:scale-95">
-                    Register
+            <!-- Google OAuth Circular Button -->
+            <div class="mt-3.5 flex justify-center">
+                <button type="button" 
+                        onclick="alert('Fitur Google Sign-In sedang disiapkan.');" 
+                        class="w-10 h-10 rounded-full border border-neutral-200 flex items-center justify-center shadow-xs hover:bg-neutral-50 active:scale-95 transition" 
+                        title="Sign up with Google">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                    </svg>
                 </button>
             </div>
+        </div>
 
-            <!-- Login Link -->
-            <div class="text-center text-[11px] text-neutral-600 pt-1">
-                Already have an account? 
-                <a href="{{ route('login', ['role' => request('role')]) }}" class="font-bold text-amber-600 hover:text-amber-700 transition">
-                    Login here
-                </a>
-            </div>
-        </form>
+        <!-- Footer: Already have an account? Login -->
+        <div class="text-center text-xs text-neutral-500 pt-4 pb-1">
+            Already have an account? 
+            <a href="{{ route('login', ['role' => request('role')]) }}" class="font-bold text-[#F99C19] hover:underline">
+                Login
+            </a>
+        </div>
 
+    </div>
+
+    <!-- iOS Home Bar Indicator -->
+    <div class="w-full pb-2.5 pt-1 flex justify-center items-center z-20 shrink-0 pointer-events-none bg-white">
+        <div class="w-32 h-1 rounded-full bg-neutral-900 opacity-80"></div>
     </div>
 
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function toggleRegPassword(inputId, btn) {
-        const input = document.getElementById(inputId);
-        const eyeOpen = btn.querySelector('.eye-open');
-        const eyeClosed = btn.querySelector('.eye-closed');
-
-        if (input.type === 'password') {
-            input.type = 'text';
-            eyeOpen.classList.add('hidden');
-            eyeClosed.classList.remove('hidden');
-        } else {
-            input.type = 'password';
-            eyeOpen.classList.remove('hidden');
-            eyeClosed.classList.add('hidden');
-        }
-    }
-
-    function previewAvatar(event) {
-        const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const preview = document.getElementById('avatar-preview');
-                const placeholder = document.getElementById('avatar-icon-placeholder');
-                preview.src = e.target.result;
-                preview.classList.remove('hidden');
-                placeholder.classList.add('hidden');
-            }
-            reader.readAsDataURL(file);
-        }
-    }
-</script>
-@endpush

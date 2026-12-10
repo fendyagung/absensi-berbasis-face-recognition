@@ -10,10 +10,10 @@
     <link rel="manifest" href="/manifest.json">
     <title>{{ $title ?? 'Coffee Carakita - Sistem Presensi Online' }}</title>
     
-    <!-- Google Fonts: Plus Jakarta Sans & Caveat -->
+    <!-- Google Fonts: Plus Jakarta Sans, Caveat & Patrick Hand -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -23,17 +23,18 @@
                 extend: {
                     colors: {
                         brand: {
+                            orange: '#F99C19',
+                            'orange-dark': '#E28608',
                             yellow: '#FFCD05',
                             'yellow-light': '#FED136',
                             gold: '#FFB800',
-                            orange: '#FA8A00',
-                            'orange-dark': '#E65100',
                             dark: '#1A1815'
                         }
                     },
                     fontFamily: {
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        brand: ['"Caveat"', 'cursive', 'sans-serif']
+                        brand: ['"Caveat"', 'cursive', 'sans-serif'],
+                        hand: ['"Patrick Hand"', '"Caveat"', 'cursive']
                     }
                 }
             }
@@ -45,14 +46,20 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #121214;
         }
+        .brand-orange {
+            background-color: #F99C19 !important;
+        }
         .brand-gradient {
-            background: linear-gradient(180deg, #FFCD05 0%, #FA9405 50%, #F57C00 100%);
+            background-color: #F99C19 !important;
+        }
+        .welcome-gradient {
+            background: linear-gradient(180deg, #F99C19 0%, #F99C19 35%, #FDE2BD 65%, #FFFFFF 90%) !important;
         }
         .brand-gradient-soft {
             background: linear-gradient(180deg, #FFC700 0%, #FF9800 100%);
         }
         .brand-button-gradient {
-            background: linear-gradient(180deg, #FFA01E 0%, #F57C00 100%);
+            background-color: #F99C19;
         }
         /* Hide scrollbars for clean app look */
         .no-scrollbar::-webkit-scrollbar {

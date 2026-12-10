@@ -69,19 +69,19 @@
         <div class="flex items-center flex-wrap gap-2 pt-4">
             <span class="text-xs font-bold text-neutral-400 mr-1">Filter Alur:</span>
             <button type="button" onclick="filterFlow('all', this)" class="flow-pill px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-black shadow-sm transition">
-                Semua (17 Layar)
+                Semua (26 Layar)
             </button>
             <button type="button" onclick="filterFlow('flow-1', this)" class="flow-pill px-3 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-neutral-300 hover:bg-neutral-800 transition border border-neutral-800">
                 🚀 Flow 1: Onboarding & Auth (4)
             </button>
             <button type="button" onclick="filterFlow('flow-2', this)" class="flow-pill px-3 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-neutral-300 hover:bg-neutral-800 transition border border-neutral-800">
-                ☕ Flow 2: Presensi Barista & Face AI (5)
+                ☕ Flow 2: Presensi Barista / Staff (8 Layar)
             </button>
             <button type="button" onclick="filterFlow('flow-3', this)" class="flow-pill px-3 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-neutral-300 hover:bg-neutral-800 transition border border-neutral-800">
                 📍 Flow 3: Terminal Map & Jam (2)
             </button>
             <button type="button" onclick="filterFlow('flow-4', this)" class="flow-pill px-3 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-neutral-300 hover:bg-neutral-800 transition border border-neutral-800">
-                👑 Flow 4: Owner & Karyawan (2)
+                👑 Flow 4: Owner & Manajemen (8 Layar)
             </button>
             <button type="button" onclick="filterFlow('flow-5', this)" class="flow-pill px-3 py-1 rounded-full text-xs font-semibold bg-neutral-900 text-neutral-300 hover:bg-neutral-800 transition border border-neutral-800">
                 📋 Flow 5: Riwayat & Persetujuan (4)
@@ -115,185 +115,244 @@
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8 justify-items-center">
 
                 <!-- [SCREEN 1.1: SPLASH SCREEN] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="splash home brand logo">
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="splash home brand logo hadir tersenyum mulai bekerja">
                     <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">1.1 Splash Screen</span>
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase">SPLASH SCREEN</span>
                         <a href="{{ route('splash') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Buka Langsung ↗</a>
                     </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full brand-gradient flex flex-col justify-between items-center px-6 py-8 relative overflow-hidden">
-                            <div class="h-10"></div>
-                            <div class="flex flex-col items-center justify-center text-center my-auto z-10">
-                                <x-logo-carakita size="large" textColor="text-white" :showSubtitle="true" />
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-[#F99C19] flex flex-col justify-between items-center relative overflow-hidden select-none">
+                            <!-- Hand-drawn Quote -->
+                            <div class="w-full px-6 pt-10 text-center z-10 flex flex-col items-center">
+                                <h1 class="font-hand text-2xl text-white font-bold tracking-wider leading-relaxed drop-shadow-xs">
+                                    HADIR. TERSENYUM.<br>
+                                    MULAI BEKERJA.
+                                </h1>
                             </div>
-                            <div class="w-full flex flex-col items-center space-y-3 z-10 pb-4">
-                                <a href="{{ route('select-role') }}" 
-                                   class="w-full py-3.5 px-6 bg-white hover:bg-neutral-50 text-neutral-950 font-black text-xs tracking-widest rounded-full shadow-lg text-center transition">
-                                    MULAI PRESENSI
-                                </a>
-                                <p class="text-[10px] font-bold text-neutral-900/70 tracking-widest uppercase">
-                                    Sistem Presensi Karyawan
-                                </p>
+
+                            <!-- Bottom Cups & Hands Illustration -->
+                            <div class="w-full flex justify-center items-end mt-auto z-10">
+                                <img src="{{ asset('images/splash-illustration.png') }}" 
+                                     alt="Hadir Tersenyum Mulai Bekerja" 
+                                     class="w-full max-w-[320px] object-contain drop-shadow-md pointer-events-none select-none">
                             </div>
                         </div>
                     </x-mobile-frame>
                 </div>
 
-                <!-- [SCREEN 1.2: ROLE SELECTION] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="role login as welcome owner finance staff">
+                <!-- [SCREEN 1.2: WELCOME] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="welcome role login as owner staff attendance system">
                     <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">1.2 Pemilihan Peran (Role)</span>
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase">WELCOME</span>
                         <a href="{{ route('select-role') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Buka Langsung ↗</a>
                     </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full brand-gradient flex flex-col justify-between items-center px-6 pt-5 pb-6 relative overflow-hidden">
-                            <div class="w-full flex flex-col items-center text-center z-10">
-                                <x-logo-carakita size="normal" textColor="text-white" :showSubtitle="false" class="scale-85" />
-                                <div class="mt-2 text-center text-neutral-950 leading-tight">
-                                    <h2 class="text-[12px] font-black tracking-wider uppercase">WELCOME TO THE</h2>
-                                    <h3 class="text-[12px] font-black tracking-wider uppercase">ONLINE ATTENDANCE SYSTEM</h3>
-                                    <h4 class="text-[12px] font-black tracking-wider uppercase">COFFEE CARAKITA</h4>
-                                </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full welcome-gradient flex flex-col justify-between items-center relative overflow-hidden select-none">
+                            <!-- Top Floating Cups -->
+                            <div class="w-full flex justify-center items-center pt-5 z-10">
+                                <img src="{{ asset('images/welcome-cups.png') }}" 
+                                     alt="Carakita Coffee Cups" 
+                                     class="w-40 object-contain drop-shadow-xs pointer-events-none select-none">
                             </div>
 
-                            <div class="w-full flex flex-col items-center my-auto z-10 py-1">
-                                <span class="text-xs font-bold text-neutral-950 mb-1">Login as?</span>
-                                <x-illustration-barista class="my-0.5 scale-90" />
-                            </div>
-
-                            <div class="w-full flex flex-col space-y-2.5 z-10 pt-1">
-                                <a href="{{ route('login', ['role' => 'owner']) }}" class="w-full py-3.5 bg-white hover:bg-neutral-50 text-neutral-950 font-black text-xs tracking-widest rounded-full shadow-md text-center transition">OWNER</a>
-                                <a href="{{ route('login', ['role' => 'finance']) }}" class="w-full py-3.5 bg-white hover:bg-neutral-50 text-neutral-950 font-black text-xs tracking-widest rounded-full shadow-md text-center transition">FINANCE</a>
-                                <a href="{{ route('login', ['role' => 'staff']) }}" class="w-full py-3.5 bg-white hover:bg-neutral-50 text-neutral-950 font-black text-xs tracking-widest rounded-full shadow-md text-center transition">STAFF</a>
-                            </div>
-                        </div>
-                    </x-mobile-frame>
-                </div>
-
-                <!-- [SCREEN 1.3: LOGIN] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="login masuk email password stay logged in">
-                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">1.3 Login Pengguna</span>
-                        <a href="{{ route('login') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Buka Langsung ↗</a>
-                    </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full bg-[#FFCD05] flex flex-col justify-between">
-                            <div class="px-7 pt-4 pb-4">
-                                <h1 class="text-2xl font-black text-neutral-950 tracking-wide uppercase mt-1">
-                                    LOGIN
+                            <!-- Center Content: Title & Buttons -->
+                            <div class="w-full px-6 flex flex-col items-center text-center z-10 my-auto py-2">
+                                <h1 class="text-sm font-black text-neutral-950 tracking-wider uppercase leading-snug">
+                                    WELCOME TO<br>
+                                    CARAKITA COFFEE<br>
+                                    ATTENDANCE SYSTEM
                                 </h1>
-                            </div>
 
-                            <div class="flex-1 bg-white rounded-t-[36px] shadow-2xl px-7 pt-6 pb-4 flex flex-col justify-between">
-                                <div class="space-y-4">
-                                    <div class="space-y-1">
-                                        <span class="block text-xs font-black text-neutral-900">Email</span>
-                                        <input type="email" placeholder="Enter your email" class="w-full px-1 py-1 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:outline-none" readonly value="staff@carakita.com">
-                                    </div>
-                                    <div class="space-y-1">
-                                        <span class="block text-xs font-black text-neutral-900">Password</span>
-                                        <div class="relative flex items-center">
-                                            <input type="password" value="••••••••" class="w-full px-1 py-1 pr-7 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:outline-none" readonly>
-                                            <span class="absolute right-1 text-neutral-400 text-xs">👁️</span>
-                                        </div>
-                                    </div>
+                                <p class="text-xs font-semibold text-neutral-800 mt-5 mb-2">
+                                    Log in as?
+                                </p>
 
-                                    <div class="flex items-center justify-between text-[11px] pt-1 text-neutral-500">
-                                        <span class="flex items-center gap-1">
-                                            <input type="checkbox" checked class="w-3 h-3 text-amber-500 rounded" readonly>
-                                            <span>Stay logged in?</span>
-                                        </span>
-                                        <span class="text-amber-600 font-bold">Forgot Password?</span>
-                                    </div>
-
-                                    <a href="{{ route('login') }}" class="block w-full py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-xs tracking-wider rounded-full shadow text-center uppercase">
-                                        Login
+                                <!-- OWNER & STAFF Orange Rounded Pill Buttons -->
+                                <div class="w-full max-w-[260px] flex flex-col space-y-3 mt-1">
+                                    <a href="{{ route('login', ['role' => 'owner']) }}" 
+                                       class="w-full py-2.5 bg-[#F99C19] hover:bg-[#E28608] text-white font-black text-xs tracking-widest rounded-full shadow-md text-center transition">
+                                        OWNER
                                     </a>
-
-                                    <div class="text-center text-[11px] text-neutral-600">
-                                        Don't have an account yet? <span class="font-bold text-amber-600">Register here</span>
-                                    </div>
-                                </div>
-
-                                <!-- Social Logins -->
-                                <div class="mt-4 pt-3 border-t border-neutral-100 flex flex-col items-center">
-                                    <span class="text-[11px] font-medium text-neutral-400 relative px-4 bg-white -mt-5">
-                                        Or login with
-                                    </span>
-                                    <div class="flex items-center justify-center space-x-4 mt-3">
-                                        <div class="w-9 h-9 rounded-full bg-neutral-50 border border-neutral-200 flex items-center justify-center shadow-xs">
-                                            <span class="text-xs font-black text-red-500">M</span>
-                                        </div>
-                                        <div class="w-9 h-9 rounded-full bg-neutral-50 border border-neutral-200 flex items-center justify-center shadow-xs">
-                                            <span class="text-xs font-black text-blue-600">f</span>
-                                        </div>
-                                    </div>
+                                    <a href="{{ route('login', ['role' => 'staff']) }}" 
+                                       class="w-full py-2.5 bg-[#F99C19] hover:bg-[#E28608] text-white font-black text-xs tracking-widest rounded-full shadow-md text-center transition">
+                                        STAFF
+                                    </a>
                                 </div>
                             </div>
+                            <div class="h-4"></div>
                         </div>
                     </x-mobile-frame>
                 </div>
 
-                <!-- [SCREEN 1.4: REGISTER] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="register daftar karyawan avatar foto name email phone password">
+                <!-- [SCREEN 1.3: SIGN UP] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="signup create account register username email password google">
                     <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">1.4 Registrasi Karyawan</span>
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase">SIGN UP</span>
                         <a href="{{ route('register') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Buka Langsung ↗</a>
                     </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full bg-[#FFCD05] flex flex-col justify-between">
-                            <div class="px-7 pt-4 pb-10">
-                                <h1 class="text-2xl font-black text-neutral-950 tracking-wide uppercase mt-1">
-                                    REGISTER
-                                </h1>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-[#F99C19] flex flex-col justify-between relative select-none">
+                            <!-- Top Brand Logo -->
+                            <div class="w-full flex justify-center items-center pt-2 pb-4 shrink-0">
+                                <x-logo-carakita size="normal" textColor="text-white" :showSubtitle="false" class="scale-85" />
                             </div>
 
-                            <div class="flex-1 bg-white rounded-t-[36px] shadow-2xl px-7 pt-11 pb-4 flex flex-col justify-between relative mt-2">
-                                <!-- Camera Avatar Floating Button -->
-                                <div class="absolute -top-11 left-1/2 transform -translate-x-1/2 z-20">
-                                    <div class="w-20 h-20 rounded-full bg-neutral-100 border-4 border-white shadow-lg flex items-center justify-center text-neutral-600">
-                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        </svg>
+                            <!-- White Card Container -->
+                            <div class="flex-1 bg-white rounded-t-[36px] shadow-2xl px-6 pt-5 pb-3 flex flex-col justify-between">
+                                <div>
+                                    <h1 class="text-xl font-bold text-neutral-900 tracking-tight">
+                                        Create <span class="text-[#F99C19]">Account</span>
+                                    </h1>
+                                    <p class="text-[11px] text-neutral-500 mt-0.5 leading-tight">
+                                        Enter your information below or sign up using your Google account.
+                                    </p>
+
+                                    <!-- Form Inputs Preview -->
+                                    <div class="mt-4 space-y-2.5">
+                                        <!-- Username -->
+                                        <div class="w-full px-3 py-2.5 bg-white border border-neutral-300 rounded-xl flex items-center space-x-2.5">
+                                            <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                            </svg>
+                                            <span class="text-xs text-neutral-400 font-normal">Username</span>
+                                        </div>
+
+                                        <!-- Email Address -->
+                                        <div class="w-full px-3 py-2.5 bg-white border border-neutral-300 rounded-xl flex items-center space-x-2.5">
+                                            <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                            </svg>
+                                            <span class="text-xs text-neutral-400 font-normal">Email Address</span>
+                                        </div>
+
+                                        <!-- Password -->
+                                        <div class="w-full px-3 py-2.5 bg-white border border-neutral-300 rounded-xl flex items-center space-x-2.5">
+                                            <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                                            </svg>
+                                            <span class="text-xs text-neutral-400 font-normal">Password</span>
+                                        </div>
+
+                                        <!-- Continue Button -->
+                                        <div class="pt-1">
+                                            <a href="{{ route('register') }}" class="block w-full py-2.5 bg-[#F99C19] hover:bg-[#E28608] text-white font-bold text-xs tracking-wide rounded-xl shadow-md text-center">
+                                                Continue
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                    <!-- Divider -->
+                                    <div class="mt-3.5 relative flex items-center justify-center">
+                                        <div class="border-t border-neutral-200 w-full"></div>
+                                        <span class="bg-white px-2.5 text-[10px] text-neutral-400 font-medium whitespace-nowrap">
+                                            Or signup with
+                                        </span>
+                                        <div class="border-t border-neutral-200 w-full"></div>
+                                    </div>
+
+                                    <!-- Google Icon -->
+                                    <div class="mt-2.5 flex justify-center">
+                                        <div class="w-9 h-9 rounded-full border border-neutral-200 flex items-center justify-center shadow-xs">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24">
+                                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                                            </svg>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="space-y-3">
-                                    <div class="space-y-0.5">
-                                        <span class="block text-xs font-black text-neutral-900">Name</span>
-                                        <input type="text" placeholder="Your Name, e.g : John Doe" class="w-full px-1 py-1 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:outline-none" readonly>
-                                    </div>
-                                    <div class="space-y-0.5">
-                                        <span class="block text-xs font-black text-neutral-900">Email</span>
-                                        <input type="email" placeholder="Your email, e.g : johndoe@gmail.com" class="w-full px-1 py-1 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:outline-none" readonly>
-                                    </div>
-                                    <div class="space-y-0.5">
-                                        <span class="block text-xs font-black text-neutral-900">Phone Number</span>
-                                        <input type="text" placeholder="Your phone number, e.g : +01 112 xxx xxx" class="w-full px-1 py-1 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:outline-none" readonly>
-                                    </div>
-                                    <div class="space-y-0.5">
-                                        <!-- FIXED FROM FIGMA BUG: Changed first label to Password -->
-                                        <span class="block text-xs font-black text-neutral-900 flex items-center justify-between">
-                                            <span>Password</span>
-                                            <span class="text-[9px] text-emerald-600 font-bold bg-emerald-50 px-1 rounded">Fixed Label</span>
-                                        </span>
-                                        <div class="relative flex items-center">
-                                            <input type="password" placeholder="Your password, at least 8 character." class="w-full px-1 py-1 pr-7 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:outline-none" readonly>
-                                            <span class="absolute right-1 text-neutral-400 text-xs">👁️</span>
+                                <!-- Footer -->
+                                <div class="text-center text-[11px] text-neutral-500 pt-3">
+                                    Already have an account? <a href="{{ route('login') }}" class="font-bold text-[#F99C19]">Login</a>
+                                </div>
+                            </div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [SCREEN 1.4: LOGIN] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="login welcome back masuk email password continue google">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase">LOGIN</span>
+                        <a href="{{ route('login') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Buka Langsung ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-[#F99C19] flex flex-col justify-between relative select-none">
+                            <!-- Top Brand Logo -->
+                            <div class="w-full flex justify-center items-center pt-2 pb-4 shrink-0">
+                                <x-logo-carakita size="normal" textColor="text-white" :showSubtitle="false" class="scale-85" />
+                            </div>
+
+                            <!-- White Card Container -->
+                            <div class="flex-1 bg-white rounded-t-[36px] shadow-2xl px-6 pt-5 pb-3 flex flex-col justify-between">
+                                <div>
+                                    <h1 class="text-xl font-bold text-neutral-900 tracking-tight">
+                                        Welcome <span class="text-[#F99C19]">Back</span>
+                                    </h1>
+                                    <p class="text-[11px] text-neutral-500 mt-0.5 leading-tight">
+                                        We missed you! Login to continue your journey with us.
+                                    </p>
+
+                                    <!-- Form Inputs Preview -->
+                                    <div class="mt-4 space-y-2.5">
+                                        <!-- Email Address -->
+                                        <div class="w-full px-3 py-2.5 bg-white border border-neutral-300 rounded-xl flex items-center space-x-2.5">
+                                            <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                            </svg>
+                                            <span class="text-xs text-neutral-400 font-normal">Email Address</span>
                                         </div>
-                                    </div>
-                                    <div class="space-y-0.5">
-                                        <span class="block text-xs font-black text-neutral-900">Confirm Password</span>
-                                        <div class="relative flex items-center">
-                                            <input type="password" placeholder="Re-type your password" class="w-full px-1 py-1 pr-7 text-xs text-neutral-900 placeholder:text-neutral-400 bg-transparent border-b border-neutral-300 focus:outline-none" readonly>
-                                            <span class="absolute right-1 text-neutral-400 text-xs">👁️</span>
+
+                                        <!-- Password -->
+                                        <div class="w-full px-3 py-2.5 bg-white border border-neutral-300 rounded-xl flex items-center space-x-2.5">
+                                            <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                                            </svg>
+                                            <span class="text-xs text-neutral-400 font-normal">Password</span>
+                                        </div>
+
+                                        <!-- Forgot Password Link -->
+                                        <div class="pt-0.5">
+                                            <a href="#" class="text-[11px] font-semibold text-[#F99C19] hover:underline">
+                                                Forgot Password?
+                                            </a>
+                                        </div>
+
+                                        <!-- Continue Button -->
+                                        <div class="pt-1">
+                                            <a href="{{ route('login') }}" class="block w-full py-2.5 bg-[#F99C19] hover:bg-[#E28608] text-white font-bold text-xs tracking-wide rounded-xl shadow-md text-center">
+                                                Continue
+                                            </a>
                                         </div>
                                     </div>
 
-                                    <a href="{{ route('register') }}" class="block w-full py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-xs tracking-wider rounded-full shadow text-center uppercase">
-                                        Register
-                                    </a>
+                                    <!-- Divider -->
+                                    <div class="mt-3.5 relative flex items-center justify-center">
+                                        <div class="border-t border-neutral-200 w-full"></div>
+                                        <span class="bg-white px-2.5 text-[10px] text-neutral-400 font-medium whitespace-nowrap">
+                                            Or login with
+                                        </span>
+                                        <div class="border-t border-neutral-200 w-full"></div>
+                                    </div>
+
+                                    <!-- Google Icon -->
+                                    <div class="mt-2.5 flex justify-center">
+                                        <div class="w-9 h-9 rounded-full border border-neutral-200 flex items-center justify-center shadow-xs">
+                                            <svg class="w-4 h-4" viewBox="0 0 24 24">
+                                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Footer -->
+                                <div class="text-center text-[11px] text-neutral-500 pt-3">
+                                    Doesnot have an account? <a href="{{ route('register') }}" class="font-bold text-[#F99C19]">Signup</a>
                                 </div>
                             </div>
                         </div>
@@ -305,9 +364,9 @@
 
 
         <!-- ========================================================================= -->
-        <!-- ================= FLOW 2: STAFF ATTENDANCE & BIOMETRIC FACE AI =========== -->
+        <!-- ================= FLOW 2: STAFF ATTENDANCE & BARISTA SYSTEM (8 SCREENS) === -->
         <!-- ========================================================================= -->
-        <section id="flow-2" class="flow-section space-y-5">
+        <section id="flow-2" class="flow-section space-y-6">
             <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
                 <div class="flex items-center gap-3">
                     <span class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 font-black text-sm flex items-center justify-center">2</span>
@@ -316,203 +375,433 @@
                             <span>Flow 2: Presensi Barista / Staff & Face Biometric AI</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-400">Staff / Barista</span>
                         </h2>
-                        <p class="text-xs text-neutral-400">Layar beranda staf barista, pendaftaran wajah biometrik, kamera pemindai geofence Condongcatur, pemindai HUD, hingga layar sukses.</p>
+                        <p class="text-xs text-neutral-400">Layar beranda staf (tidak aktif & aktif), pemindai kamera wajah, presensi sukses, peta lokasi kedai, catatan coming soon, kalender riwayat, dan profil staf.</p>
                     </div>
                 </div>
-                <span class="text-xs font-mono text-neutral-500 hidden sm:block">5 Mockup Screens</span>
+                <span class="text-xs font-mono text-neutral-500 hidden sm:block">8 Mockup Screens</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 justify-items-center">
+            <!-- ROW 1: 6 Mockup Screens matching user Figma screenshot -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 justify-items-center">
 
-                <!-- [SCREEN 2.1: STAFF DASHBOARD] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="dashboard staff barista diva cahya registrasi wajah status">
+                <!-- [2.1: HOMEPAGE STAFF (TIDAK AKTIF)] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="homepage staff barista diva cahya tidak aktif menu presensi catatan jadwal">
                     <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">2.1 Beranda Barista</span>
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">HOMEPAGE STAFF</span>
                         <a href="{{ route('staff.dashboard') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
                     </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full brand-gradient flex flex-col justify-between px-5 pt-4 pb-6">
-                            <!-- Search & Title -->
-                            <div class="w-full">
-                                <div class="relative flex items-center mb-1">
-                                    <span class="absolute left-3 text-neutral-400">🔍</span>
-                                    <input type="text" placeholder="Hinted search text" class="w-full pl-9 pr-4 py-2 bg-white text-xs rounded-full shadow-xs" readonly>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <!-- Header: Logo + Bell -->
+                            <div class="flex items-center justify-between pb-2">
+                                <span class="font-hand text-xl font-bold text-[#F99C19]">Carakita</span>
+                                <span class="text-amber-500 text-sm">🔔</span>
+                            </div>
+
+                            <!-- Barista Card (Tidak Aktif) -->
+                            <div class="w-full rounded-2xl p-3 bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 text-white shadow-xs flex flex-col items-center text-center relative overflow-hidden">
+                                <div class="w-12 h-12 rounded-full border border-white/80 overflow-hidden mb-1.5 bg-neutral-700">
+                                    <img src="{{ asset('images/avatar-diva.png') }}" alt="Diva" class="w-full h-full object-cover">
                                 </div>
-                                <p class="text-[11px] font-bold text-center text-neutral-900 mt-2">Aplikasi Absensi Coffee Cara Kita</p>
-                            </div>
-
-                            <!-- Profile Card -->
-                            <div class="bg-white rounded-3xl p-4 shadow-md flex items-center space-x-3.5 my-2">
-                                <div class="w-14 h-14 rounded-2xl bg-neutral-100 overflow-hidden shrink-0 border border-neutral-200">
-                                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80" alt="Diva" class="w-full h-full object-cover">
-                                </div>
-                                <div>
-                                    <span class="text-[10px] font-bold text-neutral-400 block">Selamat Datang,</span>
-                                    <h3 class="text-sm font-black text-neutral-900 leading-tight">Diva Cahya</h3>
-                                    <span class="text-[10px] text-neutral-500 font-semibold block mt-0.5">Application Engineer</span>
-                                </div>
-                            </div>
-
-                            <!-- Status Card -->
-                            <div class="bg-white rounded-3xl p-4 shadow-md space-y-2">
-                                <div class="flex items-center justify-between border-b border-neutral-100 pb-2">
-                                    <div>
-                                        <h4 class="text-xs font-black text-neutral-900">Status Hari Ini</h4>
-                                        <span class="text-[9px] text-neutral-400">Kamis, 8 Oktober 2026</span>
-                                    </div>
-                                    <span class="text-[9px] font-black text-red-500 text-right">Anda Belum<br>Registrasi Wajah<br><span class="text-[8px] text-neutral-400">--:--</span></span>
-                                </div>
-                                <div class="flex items-center justify-between text-xs pt-1">
-                                    <span class="text-neutral-700 font-bold flex items-center gap-1">➔ Absen Masuk</span>
-                                    <span class="text-neutral-700 font-bold flex items-center gap-1">➔ Absen Keluar</span>
-                                </div>
-                            </div>
-
-                            <!-- Big Face Register Button -->
-                            <div class="w-full flex justify-center my-3">
-                                <a href="{{ route('attendance.register-face') }}" class="w-28 h-28 bg-white hover:bg-neutral-50 rounded-3xl shadow-lg border border-white/80 flex flex-col items-center justify-center p-2 text-center transition transform active:scale-95">
-                                    <span class="text-3xl mb-1">😊</span>
-                                    <span class="text-[11px] font-black text-neutral-900">Registrasi Wajah</span>
-                                </a>
-                            </div>
-
-                            <div class="h-2"></div>
-                        </div>
-                    </x-mobile-frame>
-                </div>
-
-                <!-- [SCREEN 2.2: FACE ENROLLMENT GUIDE] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="panduan wajah registrasi ambil gambar lingkaran">
-                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">2.2 Registrasi Wajah</span>
-                        <a href="{{ route('attendance.register-face') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
-                    </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full brand-gradient flex flex-col justify-between items-center px-6 pt-7 pb-8 text-center">
-                            <h2 class="text-sm font-black text-neutral-950 tracking-wide mt-2">
-                                Pastikan wajah anda<br>dalam lingkaran
-                            </h2>
-
-                            <!-- Viewfinder Brackets -->
-                            <div class="relative w-52 h-64 my-auto flex items-center justify-center">
-                                <div class="absolute inset-2 rounded-3xl bg-black/5 flex items-center justify-center">
-                                    <svg class="w-24 h-24 text-neutral-900/30" fill="currentColor" viewBox="0 0 24 24">
-                                        <path fill-rule="evenodd" d="M12 2a5 5 0 100 10 5 5 0 000-10zm-7 18a7 7 0 0114 0H5z" clip-rule="evenodd"/>
-                                    </svg>
-                                </div>
-                                <div class="absolute top-0 left-0 w-10 h-10 border-t-6 border-l-6 border-neutral-950 rounded-tl-2xl"></div>
-                                <div class="absolute top-0 right-0 w-10 h-10 border-t-6 border-r-6 border-neutral-950 rounded-tr-2xl"></div>
-                                <div class="absolute bottom-0 left-0 w-10 h-10 border-b-6 border-l-6 border-neutral-950 rounded-bl-2xl"></div>
-                                <div class="absolute bottom-0 right-0 w-10 h-10 border-b-6 border-r-6 border-neutral-950 rounded-br-2xl"></div>
-                            </div>
-
-                            <a href="{{ route('attendance.register-face') }}" class="w-full py-3 bg-[#0084FF] text-white font-extrabold text-xs tracking-wider rounded-full shadow-lg text-center uppercase">
-                                Ambil Gambar
-                            </a>
-                        </div>
-                    </x-mobile-frame>
-                </div>
-
-                <!-- [SCREEN 2.3: PRESENSI SCAN WAJAH] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="presensi wajah lingkaran absen sekarang seturan condongcatur">
-                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">2.3 Presensi Biometrik</span>
-                        <a href="{{ route('attendance.scan') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
-                    </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full brand-gradient flex flex-col justify-between px-6 pt-5 pb-8 text-center">
-                            <div>
-                                <h1 class="text-sm font-black text-neutral-950 tracking-wider uppercase">PRESENSI</h1>
-                                <p class="text-[10px] font-bold text-neutral-800">Senin 5 Oktober 2026 08:26</p>
-                            </div>
-
-                            <div class="bg-white rounded-3xl p-6 shadow-xl my-auto flex flex-col items-center">
-                                <div class="w-48 h-48 rounded-full border-2 border-dashed border-amber-500 flex items-center justify-center bg-amber-50/50">
-                                    <svg class="w-20 h-20 text-neutral-300" fill="currentColor" viewBox="0 0 24 24">
-                                        <path fill-rule="evenodd" d="M12 2a5 5 0 100 10 5 5 0 000-10zm-7 18a7 7 0 0114 0H5z" clip-rule="evenodd"/>
-                                    </svg>
-                                </div>
-                            </div>
-
-                            <div class="space-y-2">
-                                <div class="flex items-center justify-center gap-1.5">
-                                    <span class="px-2 py-0.5 rounded-md bg-amber-400 text-black font-black text-[9px] shadow-2xs">☀️ Shift 1 (08:00)</span>
-                                    <span class="px-2 py-0.5 rounded-md bg-black/15 text-neutral-950 font-bold text-[9px]">🌙 Shift 2 (15:00)</span>
-                                </div>
-
-                                <div class="inline-flex items-center gap-1.5 px-3 py-0.5 bg-[#0084FF] text-white rounded-full text-[9px] font-bold shadow-sm">
-                                    <span>📍</span>
-                                    <span>Kopi cara kita, seturan</span>
-                                </div>
-
-                                <a href="{{ route('attendance.scan') }}" class="block w-full py-2.5 bg-[#0084FF] text-white font-extrabold text-xs tracking-wider rounded-full shadow-lg text-center uppercase">
-                                    Absen Sekarang
-                                </a>
-
-                                <p class="text-[9px] font-semibold text-neutral-900/80">Posisikan Wajah Dalam Bingkai</p>
-                            </div>
-                        </div>
-                    </x-mobile-frame>
-                </div>
-
-                <!-- [SCREEN 2.4: HUD SCANNER] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="hud dark scanner camera live recognition">
-                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">2.4 HUD Scanner</span>
-                        <span class="text-[10px] text-neutral-400 font-bold bg-neutral-800 px-2 py-0.5 rounded">Biometric AI</span>
-                    </div>
-                    <x-mobile-frame statusBarColor="text-white" batteryColor="border-white" homeBarColor="bg-neutral-400">
-                        <div class="w-full h-full bg-[#3D3500] flex flex-col justify-between items-center px-6 py-12 relative overflow-hidden">
-                            <div class="text-center z-10">
-                                <span class="text-xs font-bold text-amber-300/80 tracking-widest uppercase">AI Face Detection</span>
-                            </div>
-
-                            <div class="relative w-56 h-72 my-auto flex items-center justify-center">
-                                <div class="absolute top-0 left-0 w-12 h-12 border-t-8 border-l-8 border-black rounded-tl-3xl"></div>
-                                <div class="absolute top-0 right-0 w-12 h-12 border-t-8 border-r-8 border-black rounded-tr-3xl"></div>
-                                <div class="absolute bottom-0 left-0 w-12 h-12 border-b-8 border-l-8 border-black rounded-bl-3xl"></div>
-                                <div class="absolute bottom-0 right-0 w-12 h-12 border-b-8 border-r-8 border-black rounded-br-3xl"></div>
-
-                                <div class="absolute inset-x-2 h-1 bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-scan-beam"></div>
-                            </div>
-
-                            <div class="w-full text-center z-10">
-                                <span class="text-[11px] font-bold text-amber-200 bg-black/40 px-3 py-1 rounded-full">
-                                    Memverifikasi Landmark Biometrik...
+                                <h3 class="text-xs font-black text-white">Hello, DIVA CAHYA!</h3>
+                                <p class="text-[10px] text-neutral-300">Full Time BAR</p>
+                                <span class="mt-2 inline-block px-3 py-0.5 rounded-full text-[9px] font-bold bg-[#EF4444] text-white">
+                                    TIDAK AKTIF
                                 </span>
                             </div>
+
+                            <!-- Date & Time -->
+                            <div class="text-center py-1">
+                                <span class="text-[9px] text-neutral-400">Senin, 11 November 2026 | 00:00:25 WIB</span>
+                            </div>
+
+                            <!-- Progress Card (8/24) -->
+                            <div class="w-full rounded-xl border border-neutral-200 p-2.5 bg-white">
+                                <div class="flex items-center justify-between text-[11px] font-bold text-neutral-800 mb-1.5">
+                                    <span>KAMU SUDAH MASUK</span>
+                                    <span class="text-[#F99C19]">8/24 hari</span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-neutral-900 overflow-hidden p-0.5">
+                                    <div class="h-full rounded-full bg-[#F99C19]" style="width: 33.3%;"></div>
+                                </div>
+                                <div class="mt-2 flex justify-center">
+                                    <span class="px-3 py-0.5 rounded-full text-[9px] font-bold bg-[#EF4444] text-white">
+                                        BELUM MENCUKUPI
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Menu -->
+                            <div class="w-full pt-2">
+                                <span class="text-[10px] font-black text-neutral-800 uppercase block mb-1.5">Menu</span>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div class="p-2 rounded-xl bg-pink-50 border border-pink-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-purple-600 mb-0.5">😊</span>
+                                        <span class="text-[9px] font-bold text-neutral-800">Presensi</span>
+                                    </div>
+                                    <div class="p-2 rounded-xl bg-blue-50 border border-blue-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-blue-600 mb-0.5">📝</span>
+                                        <span class="text-[9px] font-bold text-neutral-800">Catatan</span>
+                                    </div>
+                                    <div class="p-2 rounded-xl bg-amber-50 border border-amber-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-orange-500 mb-0.5">📅</span>
+                                        <span class="text-[9px] font-bold text-neutral-800">Jadwal</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Nav Bar -->
+                            <div class="border-t border-neutral-100 pt-2 flex items-center justify-between px-4 text-[9px]">
+                                <span class="text-[#F99C19] font-bold flex flex-col items-center"><span>🏠</span>Home</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>☑️</span>History</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>👤</span>Profil</span>
+                            </div>
                         </div>
                     </x-mobile-frame>
                 </div>
 
-                <!-- [SCREEN 2.5: ABSEN SUKSES MODAL] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="absen sukses modal selesai barista checkmark">
+                <!-- [2.2: PRESENSI] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="presensi senyum ke kamera absensi selfie lingkaran">
                     <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">2.5 Layar Absen Sukses</span>
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">PRESENSI</span>
+                        <a href="{{ route('attendance.scan') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-4 select-none relative">
+                            <!-- Top Back Button -->
+                            <div class="text-left">
+                                <span class="text-[10px] font-semibold text-neutral-600">‹ Kembali</span>
+                            </div>
+
+                            <p class="text-[11px] font-semibold text-neutral-800 text-center py-1">
+                                Senyum ke kamera untuk<br>mulai absensi
+                            </p>
+
+                            <!-- Camera Selfie Preview -->
+                            <div class="relative w-full h-64 rounded-2xl overflow-hidden bg-neutral-900 my-auto flex items-center justify-center">
+                                <img src="{{ asset('images/selfie-presensi.png') }}" alt="Selfie Presensi" class="w-full h-full object-cover">
+                                <!-- Golden Circle Overlay with Silhouette -->
+                                <div class="absolute w-28 h-28 rounded-full border-2 border-amber-300/80 flex items-center justify-center bg-black/10">
+                                    <span class="text-white text-base">👤</span>
+                                </div>
+                            </div>
+
+                            <!-- Shutter Button -->
+                            <div class="flex justify-center pt-2">
+                                <div class="w-11 h-11 rounded-full bg-neutral-800 text-white flex items-center justify-center shadow-lg">
+                                    📷
+                                </div>
+                            </div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [2.3: PRESENSI SUKSES] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="presensi sukses semangat bekerja attendance successful anda masuk pukul 00:00 done map">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">PRESENSI SUKSES</span>
                         <a href="{{ route('attendance.success') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
                     </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full brand-gradient flex flex-col justify-between items-center px-6 pt-6 pb-6">
-                            <x-logo-carakita size="normal" textColor="text-white" :showSubtitle="false" class="scale-85" />
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-3 pb-4 select-none relative">
+                            <h2 class="text-xs font-black text-[#F99C19] uppercase tracking-wider text-center">
+                                SEMANGAT BEKERJA
+                            </h2>
 
-                            <div class="w-full bg-white rounded-3xl p-5 shadow-2xl flex flex-col items-center text-center my-auto">
-                                <div class="w-20 h-28 rounded-xl border-2 border-neutral-700 bg-neutral-50 flex items-center justify-center my-2 shadow-sm">
-                                    <div class="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center text-lg font-black">
-                                        ✓
+                            <div class="rounded-2xl border border-neutral-200 p-3 text-center my-auto bg-white flex flex-col items-center">
+                                <p class="text-[8px] text-neutral-400">Berhasil absensi pada tanggal 09 Oktober 2026</p>
+                                
+                                <div class="my-1.5 flex items-center justify-center">
+                                    <div class="w-8 h-12 rounded-lg border border-neutral-700 bg-neutral-50 flex items-center justify-center">
+                                        <span class="text-xs text-emerald-600 font-bold">✓</span>
+                                    </div>
+                                    <span class="text-lg ml-1">🏃</span>
+                                </div>
+
+                                <p class="text-[9px] font-bold text-neutral-800">attendance successful</p>
+                                <p class="text-[8px] text-neutral-500">anda masuk pukul</p>
+                                <div class="text-xl font-black text-neutral-950 my-0.5">00:00</div>
+
+                                <!-- Mini Map Preview -->
+                                <div class="w-full mt-1.5 pt-1 border-t border-neutral-100 text-left">
+                                    <span class="text-[8px] font-bold text-neutral-700 block mb-0.5">Anda Berada Di</span>
+                                    <div class="relative w-full h-14 rounded-lg overflow-hidden border border-neutral-200">
+                                        <img src="{{ asset('images/map-carakita.png') }}" alt="Map" class="w-full h-full object-cover">
+                                        <span class="absolute inset-0 flex items-center justify-center text-red-600 text-xs">📍</span>
                                     </div>
                                 </div>
 
-                                <h3 class="text-sm font-black text-neutral-900 mt-2">Absen Sukses</h3>
-                                <p class="text-[11px] text-neutral-500">Anda keluar pukul</p>
-                                <div class="text-3xl font-black text-neutral-950 my-1">17:00</div>
-                                <p class="text-[10px] text-neutral-400 mb-4">Berhasil absen pada tanggal 05-Oktober 2026</p>
+                                <div class="w-full pt-2">
+                                    <div class="w-full py-1.5 bg-[#F99C19] text-white text-[10px] font-bold rounded-full text-center">
+                                        Done
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
 
-                                <a href="{{ route('staff.dashboard') }}" class="w-full py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-black text-xs rounded-full shadow text-center">
-                                    Done
-                                </a>
+                <!-- [2.4: SHOW LOCATION] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="show location map peta kopi carakita condongcatur sleman yogyakarta">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">SHOW LOCATION</span>
+                        <a href="{{ route('attendance.location') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full relative overflow-hidden select-none">
+                            <img src="{{ asset('images/map-carakita.png') }}" alt="Peta Kopi Carakita" class="w-full h-full object-cover">
+                            <!-- Floating Back Button -->
+                            <div class="absolute top-8 left-3 z-10">
+                                <span class="px-2.5 py-1 bg-[#F99C19] text-white text-[9px] font-bold rounded-full shadow-md">
+                                    ‹ Kembali
+                                </span>
+                            </div>
+                            <!-- Center Marker -->
+                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
+                                <span class="text-red-600 text-lg">📍</span>
+                                <span class="bg-white/90 text-neutral-900 text-[8px] font-black px-1 rounded shadow-xs block">Kopi CaraKita</span>
+                            </div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [2.5: HOMEPAGE STAFF (AKTIF)] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="homepage staff aktif hijau masuk 9/24 hari barista">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">HOMEPAGE STAF...</span>
+                        <a href="{{ route('staff.dashboard') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <!-- Header: Logo + Bell -->
+                            <div class="flex items-center justify-between pb-2">
+                                <span class="font-hand text-xl font-bold text-[#F99C19]">Carakita</span>
+                                <span class="text-amber-500 text-sm">🔔</span>
                             </div>
 
-                            <div class="h-2"></div>
+                            <!-- Barista Card (Aktif Hijau) -->
+                            <div class="w-full rounded-2xl p-3 bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 text-white shadow-xs flex flex-col items-center text-center relative overflow-hidden">
+                                <div class="w-12 h-12 rounded-full border border-white/80 overflow-hidden mb-1.5 bg-neutral-700">
+                                    <img src="{{ asset('images/avatar-diva.png') }}" alt="Diva" class="w-full h-full object-cover">
+                                </div>
+                                <h3 class="text-xs font-black text-white">Hello, DIVA CAHYA!</h3>
+                                <p class="text-[10px] text-neutral-300">Full Time BAR</p>
+                                <span class="mt-2 inline-block px-3 py-0.5 rounded-full text-[9px] font-bold bg-[#22C55E] text-white">
+                                    Aktif
+                                </span>
+                            </div>
+
+                            <!-- Date & Time -->
+                            <div class="text-center py-1">
+                                <span class="text-[9px] text-neutral-400">Senin, 11 November 2026 | 00:00:35 WIB</span>
+                            </div>
+
+                            <!-- Progress Card (9/24) -->
+                            <div class="w-full rounded-xl border border-neutral-200 p-2.5 bg-white">
+                                <div class="flex items-center justify-between text-[11px] font-bold text-neutral-800 mb-1.5">
+                                    <span>KAMU SUDAH MASUK</span>
+                                    <span class="text-[#F99C19]">9/24 hari</span>
+                                </div>
+                                <div class="w-full h-2.5 rounded-full bg-neutral-900 overflow-hidden p-0.5">
+                                    <div class="h-full rounded-full bg-[#F99C19]" style="width: 37.5%;"></div>
+                                </div>
+                                <div class="mt-2 flex justify-center">
+                                    <span class="px-3 py-0.5 rounded-full text-[9px] font-bold bg-[#EF4444] text-white">
+                                        BELUM MENCUKUPI
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Menu -->
+                            <div class="w-full pt-2">
+                                <span class="text-[10px] font-black text-neutral-800 uppercase block mb-1.5">Menu</span>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div class="p-2 rounded-xl bg-pink-50 border border-pink-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-purple-600 mb-0.5">😊</span>
+                                        <span class="text-[9px] font-bold text-neutral-800">Presensi</span>
+                                    </div>
+                                    <div class="p-2 rounded-xl bg-blue-50 border border-blue-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-blue-600 mb-0.5">📝</span>
+                                        <span class="text-[9px] font-bold text-neutral-800">Catatan</span>
+                                    </div>
+                                    <div class="p-2 rounded-xl bg-amber-50 border border-amber-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-orange-500 mb-0.5">📅</span>
+                                        <span class="text-[9px] font-bold text-neutral-800">Jadwal</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Nav Bar -->
+                            <div class="border-t border-neutral-100 pt-2 flex items-center justify-between px-4 text-[9px]">
+                                <span class="text-[#F99C19] font-bold flex flex-col items-center"><span>🏠</span>Home</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>☑️</span>History</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>👤</span>Profil</span>
+                            </div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [2.6: NOTES COMING SOON] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="notes catatan coming soon">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">NOTES COMING ...</span>
+                        <a href="{{ route('staff.notes') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-5 pt-2 pb-4 select-none relative">
+                            <div class="text-left">
+                                <span class="text-[10px] font-semibold text-neutral-600">‹ Kembali</span>
+                            </div>
+
+                            <div class="flex-1 flex flex-col items-center justify-center text-center my-auto">
+                                <h3 class="text-xs font-black text-neutral-900 uppercase">Catatan</h3>
+                                <p class="text-[11px] font-black text-neutral-800 mt-0.5">COMING SOOOON : ) : )</p>
+                            </div>
+
+                            <div class="h-4"></div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+            </div>
+
+            <!-- ROW 2: 2 Mockup Screens (History Attendance & Profil Staff) matching user Figma screenshot -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 justify-items-center pt-4">
+
+                <!-- [2.7: HISTORY ATTENDANCE] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="history attendance kalender november 2026 tanggal masuk 9/24 hari">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">HISTORY ATTEND...</span>
+                        <a href="{{ route('staff.history') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <!-- Toggle -->
+                            <div class="flex justify-center pb-2">
+                                <div class="inline-flex p-0.5 bg-neutral-100 rounded-full text-[9px]">
+                                    <span class="px-3 py-0.5 rounded-full font-bold bg-[#F99C19] text-white">History</span>
+                                    <span class="px-3 py-0.5 rounded-full font-bold text-neutral-500">Profil</span>
+                                </div>
+                            </div>
+
+                            <!-- Calendar -->
+                            <div class="rounded-xl border border-neutral-200 p-2.5 bg-white text-center">
+                                <div class="flex justify-between items-center text-[10px] font-black mb-1">
+                                    <span>November 2026</span>
+                                    <span class="text-neutral-400">‹ ›</span>
+                                </div>
+                                <div class="grid grid-cols-7 text-[8px] font-bold text-neutral-400 mb-1">
+                                    <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                                </div>
+                                <div class="grid grid-cols-7 text-[9px] gap-y-1 text-neutral-700">
+                                    <span class="text-neutral-300">1</span>
+                                    <span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+                                    <span>8</span>
+                                    <!-- Circled 9 -->
+                                    <span class="flex items-center justify-center">
+                                        <span class="w-4 h-4 rounded-full border border-[#F99C19] text-[#F99C19] font-black flex items-center justify-center text-[8px]">9</span>
+                                    </span>
+                                    <span>10</span><span>11</span><span>12</span><span>13</span><span>14</span>
+                                    <span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span>
+                                    <span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span>
+                                    <span>29</span><span>30</span>
+                                </div>
+                            </div>
+
+                            <!-- Statistics -->
+                            <div class="rounded-xl border border-neutral-200 p-2.5 bg-white my-1">
+                                <p class="text-[9px] font-bold text-neutral-700 leading-tight">
+                                    Kamu Pada Bulan NOVEMBER 2026<br>Sudah Masuk
+                                </p>
+                                <div class="text-xs font-black text-neutral-900 my-1">9/24 hari</div>
+                                <div class="w-full h-2 rounded-full bg-neutral-900 overflow-hidden p-0.5">
+                                    <div class="h-full rounded-full bg-[#F99C19]" style="width: 37.5%;"></div>
+                                </div>
+                                <div class="mt-1.5 flex justify-center">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[8px] font-bold bg-[#EF4444] text-white">
+                                        BELUM MENCUKUPI
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Nav Bar -->
+                            <div class="border-t border-neutral-100 pt-2 flex items-center justify-between px-4 text-[9px]">
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>🏠</span>Home</span>
+                                <span class="text-[#F99C19] font-bold flex flex-col items-center"><span>☑️</span>History</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>👤</span>Profil</span>
+                            </div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [2.8: PROFIL STAFF] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="profil staff diva cahya email password tahun bergabung owner logout">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">PROFIL STAFF</span>
+                        <a href="{{ route('staff.profile-page') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <!-- Toggle -->
+                            <div class="flex justify-center pb-2">
+                                <div class="inline-flex p-0.5 bg-neutral-100 rounded-full text-[9px]">
+                                    <span class="px-3 py-0.5 rounded-full font-bold text-neutral-500">History</span>
+                                    <span class="px-3 py-0.5 rounded-full font-bold bg-[#F99C19] text-white">Profil</span>
+                                </div>
+                            </div>
+
+                            <!-- Barista Avatar & Name -->
+                            <div class="flex items-center space-x-2.5 pb-2 border-b border-neutral-100">
+                                <div class="w-10 h-10 rounded-full border border-neutral-200 overflow-hidden shrink-0">
+                                    <img src="{{ asset('images/avatar-diva.png') }}" alt="Diva" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-black text-neutral-900 uppercase">DIVA CAHYA</h4>
+                                    <span class="text-[9px] font-bold text-[#F99C19]">edit foto →</span>
+                                </div>
+                            </div>
+
+                            <!-- List Information -->
+                            <div class="space-y-2 py-1 text-[9px]">
+                                <div>
+                                    <span class="text-neutral-400 block font-semibold">✉️ Email</span>
+                                    <span class="text-neutral-800 font-bold block">divacahya@gmail.com</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <span class="text-neutral-400 block font-semibold">🔑 Password Email</span>
+                                        <span class="text-neutral-800 font-bold block">••••••••</span>
+                                    </div>
+                                    <span class="text-neutral-400">👁️</span>
+                                </div>
+                                <div>
+                                    <span class="text-neutral-400 block font-semibold">📅 Tahun Bergabung</span>
+                                    <span class="text-neutral-800 font-bold block">11 Agustus 2023</span>
+                                </div>
+                                <div>
+                                    <span class="text-neutral-400 block font-semibold">👤 Email Owner</span>
+                                    <span class="text-neutral-800 font-bold block">fransiskus_neidyono@gmail.com</span>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="border-t border-neutral-100 pt-1.5 space-y-1.5 text-[9px] font-bold text-neutral-700">
+                                <div class="flex items-center justify-between">
+                                    <span>🗑️ Hapus perangkat</span>
+                                    <span class="text-neutral-400">›</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>🚪 Keluar</span>
+                                    <span class="text-neutral-400">›</span>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Nav Bar -->
+                            <div class="border-t border-neutral-100 pt-2 flex items-center justify-between px-4 text-[9px]">
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>🏠</span>Home</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>☑️</span>History</span>
+                                <span class="text-[#F99C19] font-bold flex flex-col items-center"><span>👤</span>Profil</span>
+                            </div>
                         </div>
                     </x-mobile-frame>
                 </div>
@@ -688,159 +977,447 @@
 
 
         <!-- ========================================================================= -->
-        <!-- ================= FLOW 4: OWNER & MANAJEMEN DATA KARYAWAN ================ -->
+        <!-- ================= FLOW 4: OWNER MANAGEMENT & DASHBOARD (8 SCREENS) ======== -->
         <!-- ========================================================================= -->
-        <section id="flow-4" class="flow-section space-y-5">
+        <section id="flow-4" class="flow-section space-y-6">
             <div class="flex items-center justify-between border-b border-neutral-800 pb-3">
                 <div class="flex items-center gap-3">
                     <span class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/30 font-black text-sm flex items-center justify-center">4</span>
                     <div>
                         <h2 class="text-lg font-black text-white tracking-wide flex items-center gap-2">
-                            <span>Flow 4: Owner & Manajemen Data Karyawan</span>
+                            <span>Flow 4: Pusat Kendali & Manajemen Owner (8 Layar Sesuai Urutan)</span>
                             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400">Owner / Superadmin</span>
                         </h2>
-                        <p class="text-xs text-neutral-400">Pusat kendali Owner: navigasi riwayat surat izin/lampiran, rekap presensi, serta pengelolaan daftar staf (tambah, ubah, hapus karyawan).</p>
+                        <p class="text-xs text-neutral-400">Susunan lengkap: 1. Homepage Owner, 2. Laporan Karyawan, 3. Daftar Kehadiran, 4. Notes Coming Soon, 5. Up Schedule, 6. History Absen Harian, 7. Chat Bot Owner, 8. Profil Owner.</p>
                     </div>
                 </div>
-                <span class="text-xs font-mono text-neutral-500 hidden sm:block">2 Mockup Screens</span>
+                <span class="text-xs font-mono text-neutral-500 hidden sm:block">8 Mockup Screens</span>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-8 justify-items-center max-w-4xl mx-auto">
+            <!-- ROW 1: Screens 1 to 4 (Homepage Owner, Laporan Karyawan, Daftar Kehadiran, Notes Coming Soon) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-6 justify-items-center">
 
-                <!-- [SCREEN 4.1: OWNER DASHBOARD WITH BUG FIX] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="owner dashboard fransiskus herdyan riwayat lampiran rekap presensi">
+                <!-- [4.1: HOMEPAGE OWNER] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="homepage owner fransiskus herdyan ask a question menu laporan catatan jadwal history">
                     <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">4.1 Menu Utama Owner</span>
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">1. HOMEPAGE OWNER</span>
                         <a href="{{ route('owner.dashboard') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
                     </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full brand-gradient flex flex-col justify-between px-5 pt-4 pb-6">
-                            <!-- Search & Title -->
-                            <div class="w-full">
-                                <div class="relative flex items-center mb-1">
-                                    <span class="absolute left-3 text-neutral-400">🔍</span>
-                                    <input type="text" placeholder="Hinted search text" class="w-full pl-9 pr-4 py-2 bg-white text-xs rounded-full shadow-xs" readonly>
-                                </div>
-                                <p class="text-[11px] font-bold text-center text-neutral-900 mt-2">Aplikasi Absensi Coffee Cara Kita</p>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <!-- Header: Logo + Bell -->
+                            <div class="flex items-center justify-between pb-2">
+                                <span class="font-hand text-xl font-bold text-[#F99C19]">CaraKita</span>
+                                <span class="text-amber-500 text-sm">🔔</span>
                             </div>
 
-                            <!-- Profile Card -->
-                            <div class="bg-white rounded-3xl p-4 shadow-md flex items-center space-x-3.5 my-2">
-                                <div class="w-14 h-14 rounded-2xl bg-neutral-100 overflow-hidden shrink-0 border border-neutral-200">
-                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&auto=format&fit=crop&q=80" alt="Fransiskus" class="w-full h-full object-cover">
+                            <!-- Owner Card Fransiskus Herdyan -->
+                            <div class="w-full rounded-2xl p-3 bg-gradient-to-b from-neutral-900 via-neutral-800 to-neutral-900 text-white shadow-xs flex flex-col items-center text-center relative overflow-hidden">
+                                <div class="w-12 h-12 rounded-full border border-white/80 overflow-hidden mb-1.5 bg-neutral-700">
+                                    <img src="{{ asset('images/avatar-herdyan.png') }}" alt="Fransiskus" class="w-full h-full object-cover">
                                 </div>
-                                <div>
-                                    <span class="text-[10px] font-bold text-neutral-400 block">Selamat Datang,</span>
-                                    <h3 class="text-sm font-black text-neutral-900 leading-tight">Fransiskus Herdyan</h3>
-                                    <span class="text-[10px] text-amber-700 font-bold block mt-0.5">Owner</span>
+                                <h3 class="text-xs font-black text-white uppercase">Hello, FRANSISKUS HERDYAN!</h3>
+                                <p class="text-[10px] text-neutral-300 font-bold uppercase mt-0.5">OWNER</p>
+                            </div>
+
+                            <!-- Date & Time -->
+                            <div class="text-center py-1">
+                                <span class="text-[9px] text-neutral-400">Senin, 11 November 2026 | 00:00:25 WIB</span>
+                            </div>
+
+                            <!-- Ask a Question Search Bar -->
+                            <div class="w-full py-0.5">
+                                <div class="w-full py-2 px-3.5 bg-white border border-amber-300 rounded-full shadow-xs flex items-center justify-between text-xs text-neutral-400">
+                                    <span class="text-neutral-500 text-[11px] font-medium">Ask a question</span>
+                                    <span class="text-neutral-600 text-xs">🔍</span>
                                 </div>
                             </div>
 
-                            <!-- Action Cards (FIXED FROM OVERLAPPING TEXT BUG) -->
-                            <div class="grid grid-cols-2 gap-3 my-auto">
-                                <!-- Card 1 -->
-                                <a href="{{ route('owner.leave-history') }}" class="p-4 bg-white rounded-3xl shadow-md flex flex-col items-center text-center transition group">
-                                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl mb-2">
-                                        📋
+                            <!-- Menu Section (4 pastel buttons) -->
+                            <div class="w-full pt-2">
+                                <span class="text-[10px] font-black text-neutral-800 uppercase block mb-1.5">Menu</span>
+                                <div class="grid grid-cols-4 gap-1.5">
+                                    <div class="p-1.5 rounded-xl bg-purple-50 border border-purple-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-purple-600 mb-0.5">📊</span>
+                                        <span class="text-[8px] font-bold text-neutral-800">Laporan</span>
                                     </div>
-                                    <span class="text-xs font-black text-neutral-900 leading-tight">Riwayat Lampiran</span>
-                                    <span class="text-[9px] text-neutral-400 mt-0.5">Absensi Staf</span>
-                                </a>
-
-                                <!-- Card 2 (Cleanly separated) -->
-                                <a href="{{ route('owner.employees') }}" class="p-4 bg-white rounded-3xl shadow-md flex flex-col items-center text-center transition group">
-                                    <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-2">
-                                        👥
+                                    <div class="p-1.5 rounded-xl bg-blue-50 border border-blue-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-blue-600 mb-0.5">📝</span>
+                                        <span class="text-[8px] font-bold text-neutral-800">Catatan</span>
                                     </div>
-                                    <span class="text-xs font-black text-neutral-900 leading-tight">Data Karyawan</span>
-                                    <span class="text-[9px] text-neutral-400 mt-0.5">Manajemen Staf</span>
-                                </a>
+                                    <div class="p-1.5 rounded-xl bg-amber-50 border border-amber-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-orange-500 mb-0.5">📅</span>
+                                        <span class="text-[8px] font-bold text-neutral-800">Jadwal</span>
+                                    </div>
+                                    <div class="p-1.5 rounded-xl bg-rose-50 border border-rose-100 flex flex-col items-center text-center">
+                                        <span class="text-xs text-rose-500 mb-0.5">☑️</span>
+                                        <span class="text-[8px] font-bold text-neutral-800">History</span>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- Bottom Note -->
-                            <div class="text-center">
-                                <span class="inline-flex items-center gap-1 px-3 py-1 bg-white/70 text-neutral-900 rounded-full text-[10px] font-bold">
-                                    <span>✓</span>
-                                    <span>Bug Teks Menimpa Telah Diperbaiki</span>
-                                </span>
+                            <!-- Bottom Nav Bar -->
+                            <div class="border-t border-neutral-100 pt-2 flex items-center justify-between px-6 text-[9px]">
+                                <span class="text-[#F99C19] font-bold flex flex-col items-center"><span>🏠</span>Home</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>💬</span>Chat Bot</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>👤</span>Profil</span>
                             </div>
                         </div>
                     </x-mobile-frame>
                 </div>
 
-                <!-- [SCREEN 4.2: DATA KARYAWAN LIST] -->
-                <div class="mockup-card flex flex-col items-center w-full" data-keywords="data karyawan list diva syahla karin florenzha anita edit delete">
+                <!-- [4.2: LAPORAN KARYAWAN] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="laporan karyawan kitchen bar part-time full-time 12 karyawan bimbi angga oca lala renja diva sarah awa zul zaim syahla gigih">
                     <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
-                        <span class="font-extrabold text-neutral-300">4.2 Kelola Data Karyawan</span>
-                        <a href="{{ route('owner.employees') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">2. LAPORAN KARYAWAN</span>
+                        <a href="{{ route('owner.report') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
                     </div>
-                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900">
-                        <div class="w-full h-full brand-gradient flex flex-col justify-between px-5 pt-4 pb-6">
-                            <!-- Search -->
-                            <div class="relative flex items-center mb-1">
-                                <span class="absolute left-3 text-neutral-400">🔍</span>
-                                <input type="text" placeholder="Hinted search text" class="w-full pl-9 pr-4 py-2 bg-white text-xs rounded-full shadow-xs" readonly>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <div>
+                                <span class="text-[10px] font-semibold text-neutral-600 block pb-1">‹ Kembali</span>
+                                <h3 class="text-xs font-black text-neutral-900">Laporan Karyawan</h3>
+                                <p class="text-[9px] text-neutral-400 font-medium">Daftar tim kitchen dan bar</p>
+                                <div class="w-6 h-0.5 bg-[#F99C19] mt-0.5 mb-2 rounded-full"></div>
+
+                                <!-- Stats Peach Box -->
+                                <div class="rounded-xl bg-[#FFF6E9] border border-amber-200 p-2 flex justify-around text-center text-neutral-900 mb-2">
+                                    <div><span class="text-xs font-black block">12</span><span class="text-[8px] text-neutral-400">Total karyawan</span></div>
+                                    <div class="w-px bg-amber-200"></div>
+                                    <div><span class="text-xs font-black block">8</span><span class="text-[8px] text-neutral-400">Part-time</span></div>
+                                    <div class="w-px bg-amber-200"></div>
+                                    <div><span class="text-xs font-black block">4</span><span class="text-[8px] text-neutral-400">Full-time</span></div>
+                                </div>
+
+                                <!-- Categories -->
+                                <div class="space-y-1.5 text-[9px]">
+                                    <div class="p-1.5 rounded-lg border border-neutral-100 bg-white">
+                                        <div class="flex justify-between font-bold text-neutral-900 mb-0.5">
+                                            <span>Kitchen - Part-time</span>
+                                            <span class="text-[#F99C19]">4</span>
+                                        </div>
+                                        <div class="grid grid-cols-2 text-neutral-600">
+                                            <span>• bimbi</span><span>• angga</span>
+                                            <span>• oca</span><span>• lala</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg border border-neutral-100 bg-white">
+                                        <div class="flex justify-between font-bold text-neutral-900 mb-0.5">
+                                            <span>Kitchen - Full-time</span>
+                                            <span class="text-[#F99C19]">2</span>
+                                        </div>
+                                        <div class="grid grid-cols-2 text-neutral-600">
+                                            <span>• renja</span><span>• diva</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg border border-neutral-100 bg-white">
+                                        <div class="flex justify-between font-bold text-neutral-900 mb-0.5">
+                                            <span>Bar - Part-time</span>
+                                            <span class="text-[#F99C19]">4</span>
+                                        </div>
+                                        <div class="grid grid-cols-2 text-neutral-600">
+                                            <span>• sarah</span><span>• awa</span>
+                                            <span>• zul</span><span>• zaim</span>
+                                        </div>
+                                    </div>
+                                    <div class="p-1.5 rounded-lg border border-neutral-100 bg-white">
+                                        <div class="flex justify-between font-bold text-neutral-900 mb-0.5">
+                                            <span>Bar - Full-time</span>
+                                            <span class="text-[#F99C19]">2</span>
+                                        </div>
+                                        <div class="grid grid-cols-2 text-neutral-600">
+                                            <span>• syahla</span><span>• gigih</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- Title Pill & Add Button -->
-                            <div class="flex flex-col items-center my-3 space-y-2">
-                                <div class="px-5 py-1 bg-white rounded-full text-xs font-black text-neutral-900 shadow-xs">
-                                    Data Karyawan
+                            <span class="text-[8px] text-neutral-400 text-center block pt-1">Kitchen: 6 karyawan • Bar: 6 karyawan</span>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [4.3: DAFTAR KEHADIRAN KARYAWAN] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="daftar kehadiran karyawan november 2026 andi budi citra dimas masuk tidak masuk">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">3. DAFTAR KEHADIRAN...</span>
+                        <a href="{{ route('owner.attendance-list') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <div>
+                                <span class="text-[10px] font-semibold text-neutral-600 block pb-1">‹ Kembali</span>
+                                <h3 class="text-xs font-black text-neutral-900">Kehadiran karyawan</h3>
+                                <p class="text-[9px] text-neutral-400 font-medium">Kitchen - Part-time</p>
+                                <div class="w-6 h-0.5 bg-[#F99C19] mt-0.5 mb-2 rounded-full"></div>
+
+                                <!-- November 2026 Pill -->
+                                <div class="flex justify-center my-2">
+                                    <span class="px-3 py-1 rounded-lg bg-[#FFF6E9] border border-amber-200 text-[9px] font-bold text-neutral-800">
+                                        November ▾ 2026 ▾
+                                    </span>
                                 </div>
-                                <a href="{{ route('owner.employees') }}" class="px-4 py-1.5 bg-neutral-950 text-white rounded-full text-xs font-black shadow-md flex items-center gap-1">
-                                    <span>+</span>
-                                    <span>Data Karyawan</span>
-                                </a>
+
+                                <!-- Attendance Table List -->
+                                <div class="rounded-xl border border-neutral-200 overflow-hidden text-[9px]">
+                                    <div class="grid grid-cols-12 px-2 py-1.5 bg-neutral-50 font-bold text-neutral-400 uppercase">
+                                        <span class="col-span-6">Nama karyawan</span>
+                                        <span class="col-span-3 text-center">Masuk</span>
+                                        <span class="col-span-3 text-center">Tidak masuk</span>
+                                    </div>
+                                    <div class="divide-y divide-neutral-100 font-semibold">
+                                        <div class="grid grid-cols-12 px-2 py-2 items-center">
+                                            <span class="col-span-6 font-bold text-neutral-800">Andi Pratama</span>
+                                            <span class="col-span-3 text-center text-emerald-600 font-bold">16 kali</span>
+                                            <span class="col-span-3 text-center text-red-500 font-bold">4 kali</span>
+                                        </div>
+                                        <div class="grid grid-cols-12 px-2 py-2 items-center">
+                                            <span class="col-span-6 font-bold text-neutral-800">Budi Santoso</span>
+                                            <span class="col-span-3 text-center text-emerald-600 font-bold">18 kali</span>
+                                            <span class="col-span-3 text-center text-red-500 font-bold">2 kali</span>
+                                        </div>
+                                        <div class="grid grid-cols-12 px-2 py-2 items-center">
+                                            <span class="col-span-6 font-bold text-neutral-800">Citra Lestari</span>
+                                            <span class="col-span-3 text-center text-emerald-600 font-bold">19 kali</span>
+                                            <span class="col-span-3 text-center text-red-500 font-bold">1 kali</span>
+                                        </div>
+                                        <div class="grid grid-cols-12 px-2 py-2 items-center">
+                                            <span class="col-span-6 font-bold text-neutral-800">Dimas Saputra</span>
+                                            <span class="col-span-3 text-center text-emerald-600 font-bold">17 kali</span>
+                                            <span class="col-span-3 text-center text-red-500 font-bold">3 kali</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <!-- Employee List Cards (Preview 4 + Lihat Semua) -->
-                            <div class="space-y-2 overflow-y-auto no-scrollbar flex-1 pb-1">
-                                <div class="w-full py-2.5 px-4 bg-white/95 rounded-full shadow-xs flex items-center justify-between text-xs font-bold text-neutral-900">
-                                    <div class="flex items-center space-x-2">
-                                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black flex items-center justify-center">D</span>
-                                        <span>Diva Cahya</span>
-                                    </div>
-                                    <div class="flex items-center space-x-2 text-neutral-500">
-                                        <span>✏️</span>
-                                        <span>🗑️</span>
+                            <div class="h-2"></div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [4.4: NOTES COMING SOON] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="notes catatan coming soon owner">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">4. NOTES COMING SOON</span>
+                        <a href="{{ route('owner.notes') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-5 pt-2 pb-4 select-none relative">
+                            <div class="text-left">
+                                <span class="text-[10px] font-semibold text-neutral-600">‹ Kembali</span>
+                            </div>
+
+                            <div class="flex-1 flex flex-col items-center justify-center text-center my-auto">
+                                <h3 class="text-xs font-black text-neutral-900 uppercase">Catatan</h3>
+                                <p class="text-[11px] font-black text-neutral-800 mt-0.5">COMING SOOOON : ) : )</p>
+                            </div>
+
+                            <div class="h-4"></div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+            </div>
+
+            <!-- ROW 2: Screens 5 to 8 (Up Schedule, History Absen Harian, Chat Bot Owner, Profil Owner) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4 gap-6 justify-items-center pt-2">
+
+                <!-- [4.5: UP SCHEDULE] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="up schedule upload jadwal pdf owner">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">5. UP SCHEDULE</span>
+                        <a href="{{ route('owner.schedule') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-4 select-none relative">
+                            <div>
+                                <span class="text-[10px] font-semibold text-neutral-600 block pb-2">‹ Kembali</span>
+                                <h3 class="text-xs font-black text-neutral-900 uppercase text-center mt-2 mb-4">JADWAL</h3>
+
+                                <div class="w-full pt-1">
+                                    <div class="w-full py-2.5 bg-[#F99C19] text-white text-[11px] font-bold rounded-xl shadow-md text-center">
+                                        Upload Jadwal PDF
                                     </div>
                                 </div>
-                                <div class="w-full py-2.5 px-4 bg-white/95 rounded-full shadow-xs flex items-center justify-between text-xs font-bold text-neutral-900">
-                                    <div class="flex items-center space-x-2">
-                                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black flex items-center justify-center">S</span>
-                                        <span>Syahla Ariska</span>
-                                    </div>
-                                    <div class="flex items-center space-x-2 text-neutral-500">
-                                        <span>✏️</span>
-                                        <span>🗑️</span>
-                                    </div>
-                                </div>
-                                <div class="w-full py-2.5 px-4 bg-white/95 rounded-full shadow-xs flex items-center justify-between text-xs font-bold text-neutral-900">
-                                    <div class="flex items-center space-x-2">
-                                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black flex items-center justify-center">K</span>
-                                        <span>Karin Dita</span>
-                                    </div>
-                                    <div class="flex items-center space-x-2 text-neutral-500">
-                                        <span>✏️</span>
-                                        <span>🗑️</span>
-                                    </div>
-                                </div>
-                                <div class="w-full py-2.5 px-4 bg-white/95 rounded-full shadow-xs flex items-center justify-between text-xs font-bold text-neutral-900">
-                                    <div class="flex items-center space-x-2">
-                                        <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black flex items-center justify-center">F</span>
-                                        <span>Florenzha</span>
-                                    </div>
-                                    <div class="flex items-center space-x-2 text-neutral-500">
-                                        <span>✏️</span>
-                                        <span>🗑️</span>
+                            </div>
+
+                            <div class="h-4"></div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [4.6: HISTORY ABSEN HARIAN OWNER] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="history absen harian owner 12 absensi sukses 14 desember 2022 bimbi anggi oca lala renja diva sarah awa zul zaim gigih syahla">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">6. HISTORY ABSEN HARIAN</span>
+                        <a href="{{ route('owner.attendance-history') }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-3.5 pt-2 pb-3 select-none relative">
+                            <div>
+                                <span class="text-[9px] font-semibold text-neutral-600 block pb-1">‹ Kembali</span>
+                                <h3 class="text-xs font-black text-neutral-900">Riwayat absensi</h3>
+                                <p class="text-[8px] text-neutral-400">Daftar absensi harian yang berhasil</p>
+                                <div class="w-6 h-0.5 bg-[#F99C19] mt-0.5 mb-1.5 rounded-full"></div>
+
+                                <!-- Summary Peach Card -->
+                                <div class="rounded-xl bg-[#FFF6E9] border border-amber-200 p-2 flex items-center space-x-2.5 mb-2">
+                                    <span class="text-base font-black text-neutral-900">12</span>
+                                    <div>
+                                        <span class="text-[9px] font-bold text-neutral-900 block leading-tight">Absensi sukses</span>
+                                        <span class="text-[7px] text-neutral-400">Semua absensi tercatat beresolusi</span>
                                     </div>
                                 </div>
 
-                                <!-- Compact "+ 6 Karyawan Lainnya" Pill -->
-                                <a href="{{ route('owner.employees') }}" class="w-full py-2 px-3 bg-white/70 hover:bg-white text-neutral-900 rounded-full shadow-2xs text-[11px] font-black tracking-wider flex items-center justify-center gap-1.5 border border-white/60 transition mt-1">
-                                    <span>👥</span>
-                                    <span>Lihat Semua Karyawan (10) ➔</span>
-                                </a>
+                                <div class="flex justify-between text-[9px] font-bold text-neutral-700 pb-1">
+                                    <span>14 Desember 2022</span>
+                                    <span class="text-neutral-400 text-[8px]">12 karyawan</span>
+                                </div>
+
+                                <!-- Compact list of attendances -->
+                                <div class="space-y-1 text-[8px]">
+                                    <div class="p-1 rounded bg-neutral-50 flex items-center justify-between">
+                                        <span class="font-bold">B Bimbi (Kitchen Part-time)</span>
+                                        <span class="text-emerald-600 font-bold">Sukses 15.56</span>
+                                    </div>
+                                    <div class="p-1 rounded bg-neutral-50 flex items-center justify-between">
+                                        <span class="font-bold">A Anggi (Kitchen Part-time)</span>
+                                        <span class="text-emerald-600 font-bold">Sukses 15.56</span>
+                                    </div>
+                                    <div class="p-1 rounded bg-neutral-50 flex items-center justify-between">
+                                        <span class="font-bold">O Oca (Kitchen Part-time)</span>
+                                        <span class="text-emerald-600 font-bold">Sukses 15.56</span>
+                                    </div>
+                                    <div class="p-1 rounded bg-neutral-50 flex items-center justify-between">
+                                        <span class="font-bold">L Lala (Kitchen Part-time)</span>
+                                        <span class="text-emerald-600 font-bold">Sukses 15.56</span>
+                                    </div>
+                                    <div class="p-1 rounded bg-neutral-50 flex items-center justify-between">
+                                        <span class="font-bold">R Renja (Kitchen Full-time)</span>
+                                        <span class="text-emerald-600 font-bold">Sukses 15.56</span>
+                                    </div>
+                                    <div class="p-1 rounded bg-neutral-50 flex items-center justify-between">
+                                        <span class="font-bold">D Diva (Kitchen Full-time)</span>
+                                        <span class="text-emerald-600 font-bold">Sukses 15.56</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <span class="text-[7px] text-neutral-400 text-center block pt-1">+ 6 Karyawan lainnya (Sukses)</span>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [4.7: CHAT BOT OWNER] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="chat bot owner ck ai what would you like to ask today syahla gambar pdf">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">7. CHAT BOT OWNER</span>
+                        <a href="{{ route('owner.dashboard', ['tab' => 'chatbot']) }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <div class="text-left pb-2">
+                                <span class="text-[10px] font-black text-neutral-800">CK AI</span>
+                            </div>
+
+                            <div class="flex-1 flex flex-col items-center justify-center text-center my-auto px-2">
+                                <h4 class="text-sm font-bold text-neutral-900 leading-snug">
+                                    What would you like<br>to ask today?
+                                </h4>
+                            </div>
+
+                            <!-- Chat Prompt Box -->
+                            <div class="w-full bg-neutral-50 border border-neutral-200 rounded-xl p-2.5 mb-2 shadow-2xs">
+                                <p class="text-[9px] font-medium text-neutral-700 leading-tight mb-2">
+                                    Buatkan saya rekapan daftar masuk absen nama syahla
+                                </p>
+                                <div class="flex items-center justify-between">
+                                    <div class="flex gap-1 text-[8px] font-bold text-neutral-600">
+                                        <span class="px-2 py-0.5 bg-white border border-neutral-200 rounded-full">Gambar</span>
+                                        <span class="px-2 py-0.5 bg-white border border-neutral-200 rounded-full">PDF</span>
+                                    </div>
+                                    <div class="w-6 h-6 rounded-full bg-[#F99C19] text-white flex items-center justify-center text-xs">
+                                        ↑
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Nav Bar -->
+                            <div class="border-t border-neutral-100 pt-2 flex items-center justify-between px-6 text-[9px]">
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>🏠</span>Home</span>
+                                <span class="text-[#F99C19] font-bold flex flex-col items-center"><span>💬</span>Chat Bot</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>👤</span>Profil</span>
+                            </div>
+                        </div>
+                    </x-mobile-frame>
+                </div>
+
+                <!-- [4.8: PROFIL OWNER] -->
+                <div class="mockup-card flex flex-col items-center w-full" data-keywords="profil owner fransiskus herdyan email password tahun bergabung hapus perangkat keluar">
+                    <div class="flex items-center justify-between w-full max-w-[375px] mb-2 px-2 text-xs">
+                        <span class="font-extrabold text-neutral-300 tracking-wider uppercase text-[11px]">8. PROFIL OWNER</span>
+                        <a href="{{ route('owner.dashboard', ['tab' => 'profile']) }}" target="_blank" class="text-[10px] text-amber-400 hover:underline font-bold bg-amber-400/10 px-2 py-0.5 rounded">Live ↗</a>
+                    </div>
+                    <x-mobile-frame statusBarColor="text-neutral-900" batteryColor="border-neutral-900" homeBarColor="bg-neutral-900" statusTime="00:00">
+                        <div class="w-full h-full bg-white flex flex-col justify-between px-4 pt-2 pb-3 select-none relative">
+                            <!-- Owner Top Pill -->
+                            <div class="flex justify-center pb-2">
+                                <span class="px-4 py-0.5 rounded-full text-[9px] font-bold bg-[#F99C19] text-white shadow-2xs">
+                                    Owner
+                                </span>
+                            </div>
+
+                            <!-- Profile Header -->
+                            <div class="flex items-center space-x-2.5 pb-2 border-b border-neutral-100">
+                                <div class="w-10 h-10 rounded-full border border-neutral-200 overflow-hidden shrink-0">
+                                    <img src="{{ asset('images/avatar-herdyan.png') }}" alt="Fransiskus" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-black text-neutral-900 uppercase">FRANSISKUS HERDYAN</h4>
+                                    <span class="text-[9px] font-bold text-[#F99C19]">edit foto →</span>
+                                </div>
+                            </div>
+
+                            <!-- Info List -->
+                            <div class="space-y-2 py-1 text-[9px]">
+                                <div>
+                                    <span class="text-neutral-400 block font-semibold">✉️ Email</span>
+                                    <span class="text-neutral-800 font-bold block">fransiskus_herdyan@gmail.com</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <span class="text-neutral-400 block font-semibold">🔑 Password Email</span>
+                                        <span class="text-neutral-800 font-bold block">••••••••</span>
+                                    </div>
+                                    <span class="text-neutral-400">👁️</span>
+                                </div>
+                                <div>
+                                    <span class="text-neutral-400 block font-semibold">📅 Tahun Bergabung</span>
+                                    <span class="text-neutral-800 font-bold block">1 Januari 2021</span>
+                                </div>
+                                <div>
+                                    <span class="text-neutral-400 block font-semibold">👤 Email Owner</span>
+                                    <span class="text-neutral-800 font-bold block">fransiskus_herdyan@gmail.com</span>
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="border-t border-neutral-100 pt-1.5 space-y-1.5 text-[9px] font-bold text-neutral-700">
+                                <div class="flex items-center justify-between">
+                                    <span>🗑️ Hapus perangkat</span>
+                                    <span class="text-neutral-400">›</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>🚪 Keluar</span>
+                                    <span class="text-neutral-400">›</span>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Nav Bar -->
+                            <div class="border-t border-neutral-100 pt-2 flex items-center justify-between px-6 text-[9px]">
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>🏠</span>Home</span>
+                                <span class="text-neutral-400 font-bold flex flex-col items-center"><span>💬</span>Chat Bot</span>
+                                <span class="text-[#F99C19] font-bold flex flex-col items-center"><span>👤</span>Profil</span>
                             </div>
                         </div>
                     </x-mobile-frame>
