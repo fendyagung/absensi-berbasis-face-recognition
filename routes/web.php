@@ -1,7 +1,112 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FinanceController;
+use App\Http\Controllers\OwnerController;
+use App\Http\Controllers\StaffController;
+use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Web Routes - Sistem Informasi Absensi Karyawan Berbasis Face Recognition
+| Coffee Shop Kopi Cara Kita (Yogyakarta)
+|--------------------------------------------------------------------------
+*/
+
+// ================= GUEST / PUBLIC & SHOWCASE ROUTES =================
+// 1. Splash Screen
 Route::get('/', function () {
-    return view('welcome');
+    return view('splash');
+})->name('splash');
+
+// 2. Pemilihan Role (Owner, Finance, Staff)
+Route::get('/select-role', function () {
+    return view('select-role');
+})->name('select-role');
+
+// 3. Login
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+
+// 4. Register Karyawan
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+
+// 5. Canvas Mockup Review (Master Showcase untuk Client & Presentasi)
+Route::get('/canvas', function () {
+    return view('canvas');
+})->name('canvas');
+
+// ===== LAYAR TAMBAHAN FIGMA UNTUK DEMO & PREVIEW CLIENT =====
+// Registrasi Wajah
+Route::get('/attendance/register-face', function () {
+    return view('attendance.register-face');
+})->name('attendance.register-face');
+
+// Layar Absen Sukses
+Route::get('/attendance/success', function () {
+    return view('attendance.success');
+})->name('attendance.success');
+
+// Terminal Absensi Karyawan (Map & Live Clock)
+Route::get('/attendance/terminal', function () {
+    return view('attendance.terminal');
+})->name('attendance.terminal');
+
+// Terminal Absensi Finance (Map & Live Clock)
+Route::get('/finance/terminal', function () {
+    return view('finance.terminal');
+})->name('finance.terminal');
+
+// Data Karyawan (Owner)
+Route::get('/owner/employees', function () {
+    $employees = User::where('role', 'staff')->latest()->get();
+    return view('owner.employees', compact('employees'));
+})->name('owner.employees');
+
+// Riwayat Lampiran Absensi (List)
+Route::get('/owner/leave-history', function () {
+    return view('owner.leave-history');
+})->name('owner.leave-history');
+
+// Informasi Pengajuan Absensi & Approval
+Route::get('/owner/leave-approvals', function () {
+    return view('owner.leave-approvals');
+})->name('owner.leave-approvals');
+
+// Detail Profil Lampiran Absensi
+Route::get('/owner/leave-detail', function () {
+    return view('owner.leave-detail');
+})->name('owner.leave-detail');
+
+// Ekspor Excel / CSV Keuangan (Demo & Public Preview)
+Route::get('/finance/export', [FinanceController::class, 'export'])->name('finance.export');
+
+
+// ================= AUTHENTICATED ROUTES =================
+Route::middleware('auth')->group(function () {
+    
+    // Logout
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // ===== STAFF (BARISTA) =====
+    Route::get('/dashboard', [StaffController::class, 'dashboard'])->name('staff.dashboard');
+    Route::get('/attendance/scan', [AttendanceController::class, 'showScan'])->name('attendance.scan');
+    Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.checkin');
+    Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.checkout');
+    Route::post('/staff/leave', [StaffController::class, 'storeLeave'])->name('staff.leave');
+    Route::post('/staff/profile', [StaffController::class, 'updateProfile'])->name('staff.profile');
+
+    // ===== OWNER =====
+    Route::get('/owner/dashboard', [OwnerController::class, 'dashboard'])->name('owner.dashboard');
+    Route::post('/owner/location', [OwnerController::class, 'updateLocation'])->name('owner.location');
+    Route::post('/owner/leave/{id}', [OwnerController::class, 'handleLeave'])->name('owner.leave');
+    Route::post('/owner/employee/{id}/toggle-status', [OwnerController::class, 'toggleStatus'])->name('owner.employee.toggle');
+    Route::delete('/owner/employee/{id}', [OwnerController::class, 'deleteEmployee'])->name('owner.employee.delete');
+
+    // ===== FINANCE =====
+    Route::get('/finance/dashboard', [FinanceController::class, 'dashboard'])->name('finance.dashboard');
+    Route::get('/finance/export-data', [FinanceController::class, 'export'])->name('finance.export.auth');
 });

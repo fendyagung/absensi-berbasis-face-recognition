@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -22,6 +22,11 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'phone_number',
+        'avatar',
+        'face_descriptor',
+        'is_active',
     ];
 
     /**
@@ -44,6 +49,41 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Role checking helpers
+     */
+    public function isOwner(): bool
+    {
+        return strtolower($this->role) === 'owner';
+    }
+
+    public function isFinance(): bool
+    {
+        return strtolower($this->role) === 'finance';
+    }
+
+    public function isStaff(): bool
+    {
+        return strtolower($this->role) === 'staff';
+    }
+
+    /**
+     * Presensi Karyawan
+     */
+    public function attendances(): HasMany
+    {
+        return $this->hasMany(Attendance::class);
+    }
+
+    /**
+     * Pengajuan Izin
+     */
+    public function leaveRequests(): HasMany
+    {
+        return $this->hasMany(LeaveRequest::class);
     }
 }
