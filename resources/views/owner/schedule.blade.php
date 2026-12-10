@@ -1,5 +1,5 @@
 @extends('layouts.app', [
-    'title' => 'Up Schedule - Jadwal Coffee Carakita',
+    'title' => 'Jadwal Shift - Coffee Carakita',
     'statusColor' => 'text-neutral-900',
     'homeBarColor' => 'bg-neutral-900',
     'containerBg' => 'bg-white'
@@ -7,11 +7,10 @@
 
 @section('content')
 <div class="w-full h-full min-h-[680px] sm:min-h-[750px] bg-white flex flex-col justify-between relative select-none">
-    
+
     <!-- Top Status Bar (00:00) -->
     <div class="w-full pt-3 pb-1 px-7 flex items-center justify-between text-xs font-semibold z-20 text-neutral-900">
         <span class="tracking-tight text-[13px] font-bold">00:00</span>
-        
         <div class="flex items-center space-x-1.5">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
                 <rect x="2" y="16" width="3" height="4" rx="1"/>
@@ -32,9 +31,8 @@
     </div>
 
     <!-- Main Content -->
-    <div class="flex-1 px-5 pt-1 pb-4 flex flex-col justify-between overflow-y-auto no-scrollbar">
+    <div class="flex-1 px-5 pt-1 pb-4 flex flex-col overflow-y-auto no-scrollbar space-y-4">
         <div>
-            <!-- Top Back Navigation -->
             <div class="pb-2">
                 <a href="{{ route('owner.dashboard') }}" class="inline-flex items-center gap-1 text-xs font-semibold text-neutral-700 hover:text-neutral-900 transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -44,57 +42,69 @@
                 </a>
             </div>
 
-            <!-- Page Title matching Figma: JADWAL (Centered Bold) -->
-            <div class="text-center py-2 mb-4">
-                <h1 class="text-sm font-black text-neutral-950 uppercase tracking-wider">
-                    JADWAL
-                </h1>
+            <div class="text-center py-1 mb-3">
+                <h1 class="text-sm font-black text-neutral-950 uppercase tracking-wider">JADWAL SHIFT</h1>
+                <p class="text-[10px] text-neutral-400">Upload file PDF jadwal untuk staf kedai</p>
             </div>
 
-            <!-- Upload Jadwal PDF Prominent Button matching Figma -->
-            <div class="w-full pt-1">
-                <label for="schedulePdfInput" class="cursor-pointer block">
-                    <div class="w-full py-3.5 bg-[#F99C19] hover:bg-[#E28608] active:scale-98 text-white font-bold text-xs sm:text-sm tracking-wide rounded-xl shadow-md text-center transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                        </svg>
-                        <span>Upload Jadwal PDF</span>
-                    </div>
-                    <input type="file" id="schedulePdfInput" accept=".pdf" class="hidden" onchange="handleScheduleUpload(this)">
-                </label>
-            </div>
-
-            <!-- Upload Success/Notification Banner -->
-            <div id="uploadFeedback" class="mt-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-neutral-800 text-xs hidden animate-fade-in">
-                <div class="flex items-center gap-2">
-                    <span class="text-amber-600 font-bold">📄</span>
-                    <div>
-                        <span id="fileName" class="font-bold text-neutral-900 block text-xs">Jadwal_Shift_November_2026.pdf</span>
-                        <span class="text-[10px] text-neutral-500">File jadwal PDF berhasil diunggah untuk staf.</span>
-                    </div>
+            @if(session('success'))
+                <div class="mb-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                    ✓ {{ session('success') }}
                 </div>
-            </div>
+            @endif
+
+            @if($errors->any())
+                <div class="mb-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-600 text-[11px] font-bold">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            <!-- Real Upload Form -->
+            <form action="{{ route('owner.schedule.store') }}" method="POST" enctype="multipart/form-data" class="space-y-2.5 bg-neutral-50 border border-neutral-200/80 rounded-2xl p-3.5">
+                @csrf
+                <input type="text" name="title" placeholder="Judul jadwal (misal: Shift Minggu Ini)"
+                       class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-white text-xs focus:outline-none focus:ring-1 focus:ring-[#F99C19]">
+                <input type="text" name="period" value="{{ \Carbon\Carbon::now()->locale('id')->isoFormat('MMMM Y') }}"
+                       class="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-white text-xs focus:outline-none focus:ring-1 focus:ring-[#F99C19]">
+
+                <label for="schedulePdfInput" class="cursor-pointer block">
+                    <div class="w-full py-2.5 px-3 bg-white border border-dashed border-amber-400 rounded-xl text-[11px] font-bold text-neutral-700 text-center">
+                        <span id="selectedPdfLabel">📄 Pilih File Jadwal (.pdf)</span>
+                    </div>
+                    <input type="file" name="schedule_pdf" id="schedulePdfInput" accept=".pdf,application/pdf" required class="hidden"
+                           onchange="document.getElementById('selectedPdfLabel').textContent = '📄 ' + (this.files[0]?.name || 'Pilih File Jadwal (.pdf)')">
+                </label>
+
+                <button type="submit"
+                        class="w-full py-3 bg-[#F99C19] hover:bg-[#E28608] active:scale-98 text-white font-bold text-xs tracking-wide rounded-xl shadow-md text-center transition">
+                    Upload Jadwal PDF
+                </button>
+            </form>
         </div>
 
-        <div class="h-2"></div>
+        <!-- Uploaded Schedules List -->
+        <div class="space-y-2">
+            <h2 class="text-[11px] font-black text-neutral-700 uppercase tracking-wider">Jadwal Terunggah</h2>
+            @forelse($schedules ?? collect() as $sch)
+                <div class="p-3 rounded-2xl border border-neutral-200/80 bg-white flex items-center justify-between gap-2 shadow-2xs">
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-neutral-900 truncate">{{ $sch['title'] }}</p>
+                        <p class="text-[10px] text-neutral-400 truncate">{{ $sch['period'] }} • {{ $sch['original_name'] }}</p>
+                    </div>
+                    <a href="{{ route('schedules.download', $sch['id']) }}"
+                       class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0">
+                        Unduh
+                    </a>
+                </div>
+            @empty
+                <p class="text-[11px] text-neutral-400 text-center py-4">Belum ada file jadwal tersimpan.</p>
+            @endforelse
+        </div>
     </div>
 
     <!-- iOS Home Bar Indicator -->
     <div class="w-full pb-2.5 pt-1 flex justify-center items-center z-20 shrink-0 pointer-events-none bg-white">
         <div class="w-32 h-1 rounded-full bg-neutral-900 opacity-80"></div>
     </div>
-
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    function handleScheduleUpload(input) {
-        if (input.files && input.files[0]) {
-            const file = input.files[0];
-            document.getElementById('fileName').innerText = file.name;
-            document.getElementById('uploadFeedback').classList.remove('hidden');
-        }
-    }
-</script>
-@endpush

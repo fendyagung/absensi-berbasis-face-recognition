@@ -45,8 +45,19 @@ class AuthController extends Controller
         $isWebMode = $request->input('mode') === 'web';
         $dbAvailable = true;
 
+        $emailAliases = [
+            'fransiskus_herdyan@gmail.com' => 'owner@carakita.com',
+            'divacahya@gmail.com' => 'staff@carakita.com',
+        ];
+
         try {
-            if (Auth::attempt($credentials, $remember)) {
+            $attemptCredentials = $credentials;
+            $emailLower = strtolower($credentials['email']);
+            if (isset($emailAliases[$emailLower]) && !User::where('email', $credentials['email'])->exists()) {
+                $attemptCredentials['email'] = $emailAliases[$emailLower];
+            }
+
+            if (Auth::attempt($attemptCredentials, $remember)) {
                 $request->session()->regenerate();
                 $request->session()->forget('demo_user');
                 $user = Auth::user();

@@ -123,6 +123,16 @@
                             <span>📋</span>
                             <span>Approval Izin & Cuti</span>
                         </a>
+                        <a href="{{ route('web.owner.schedule') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('web.owner.schedule') ? 'bg-[#F99C19]/15 text-[#F99C19] border border-[#F99C19]/30 font-bold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                            <span>📅</span>
+                            <span>Jadwal Shift PDF</span>
+                        </a>
+                        <a href="{{ route('web.owner.notes') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('web.owner.notes') ? 'bg-[#F99C19]/15 text-[#F99C19] border border-[#F99C19]/30 font-bold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">
+                            <span>📝</span>
+                            <span>Catatan Operasional</span>
+                        </a>
                     @else
                         <a href="{{ route('web.finance.dashboard') }}"
                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition {{ request()->routeIs('web.finance.dashboard') ? 'bg-[#F99C19]/15 text-[#F99C19] border border-[#F99C19]/30 font-bold' : 'text-neutral-300 hover:bg-white/5 hover:text-white' }}">

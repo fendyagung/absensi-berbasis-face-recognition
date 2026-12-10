@@ -199,22 +199,18 @@
                                 <p class="text-[11px] text-neutral-600">{{ $leave['reason'] }}</p>
                                 <div class="flex items-center justify-between pt-1">
                                     <span class="text-[10px] text-neutral-400">{{ $leave['date_range'] }}</span>
-                                    @if(!empty($leave['is_db']))
-                                        <div class="flex gap-1.5">
-                                            <form action="{{ route('owner.leave', $leave['id']) }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="status" value="approved">
-                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">Setujui</button>
-                                            </form>
-                                            <form action="{{ route('owner.leave', $leave['id']) }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="status" value="rejected">
-                                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold hover:bg-red-200">Tolak</button>
-                                            </form>
-                                        </div>
-                                    @else
-                                        <a href="{{ route('web.owner.leave-approvals') }}" class="text-[10px] font-bold text-[#E28608] hover:underline">Tinjau →</a>
-                                    @endif
+                                    <div class="flex gap-1.5">
+                                        <form action="{{ route('web.owner.leave', $leave['id']) }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="status" value="approved">
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-bold hover:bg-emerald-700">Setujui</button>
+                                        </form>
+                                        <form action="{{ route('web.owner.leave', $leave['id']) }}" method="POST">
+                                            @csrf
+                                            <input type="hidden" name="status" value="rejected">
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-100 text-red-700 text-[10px] font-bold hover:bg-red-200">Tolak</button>
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
                         @endforeach
@@ -242,9 +238,71 @@
                         <span class="font-bold text-neutral-900">{{ substr($location->work_end_time ?? '17:00:00', 0, 5) }} WIB</span>
                     </div>
                 </div>
+                <button type="button" onclick="document.getElementById('modalEditLocation').classList.remove('hidden')"
+                        class="mt-3 w-full py-2 rounded-xl bg-neutral-900 hover:bg-black text-white text-[11px] font-bold transition">
+                    ⚙️ Edit Lokasi, Radius & Jam Kerja
+                </button>
             </div>
 
         </div>
+    </div>
+</div>
+
+<!-- Modal Edit Geofencing & Jam Kerja -->
+<div id="modalEditLocation" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl border border-neutral-200">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-extrabold text-neutral-900">Pengaturan Geofencing & Jam Kerja</h3>
+            <button type="button" onclick="document.getElementById('modalEditLocation').classList.add('hidden')" class="text-neutral-400 hover:text-neutral-700">✕</button>
+        </div>
+
+        <form action="{{ route('web.owner.location') }}" method="POST" class="space-y-3.5 text-xs">
+            @csrf
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Nama Lokasi Kedai</label>
+                <input type="text" name="name" value="{{ $location->name }}" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Alamat Lengkap</label>
+                <input type="text" name="address" value="{{ $location->address }}" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Latitude</label>
+                    <input type="number" step="any" name="latitude" value="{{ $location->latitude }}" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Longitude</label>
+                    <input type="number" step="any" name="longitude" value="{{ $location->longitude }}" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Radius (Meter)</label>
+                    <input type="number" min="10" max="5000" name="radius_meters" value="{{ $location->radius_meters ?? 100 }}" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Jam Masuk</label>
+                    <input type="time" name="work_start_time" value="{{ substr($location->work_start_time ?? '08:00:00', 0, 5) }}" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Jam Pulang</label>
+                    <input type="time" name="work_end_time" value="{{ substr($location->work_end_time ?? '17:00:00', 0, 5) }}" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('modalEditLocation').classList.add('hidden')" class="px-4 py-2 rounded-xl font-bold text-neutral-500 hover:bg-neutral-100">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-[#F99C19] hover:bg-[#E28608] text-white font-extrabold shadow-xs">Simpan Pengaturan</button>
+            </div>
+        </form>
     </div>
 </div>
 @endsection

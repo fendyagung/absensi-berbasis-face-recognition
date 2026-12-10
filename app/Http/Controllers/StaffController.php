@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Attendance;
 use App\Models\CompanyLocation;
 use App\Models\LeaveRequest;
+use App\Support\OperationalData;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +28,9 @@ class StaffController extends Controller
         $totalTerlambat = 0;
         $totalIzin = 0;
         $recentAttendances = collect();
+        $myLeaves = collect();
         $location = null;
+        $latestSchedule = OperationalData::getSchedules()->first();
 
         try {
             // Presensi hari ini
@@ -56,10 +59,16 @@ class StaffController extends Controller
                 ->take(5)
                 ->get();
 
+            $myLeaves = LeaveRequest::where('user_id', $user->id)
+                ->latest()
+                ->take(5)
+                ->get();
+
             $location = CompanyLocation::first();
         } catch (\Throwable $e) {
             // Mode demo saat database offline
             $totalHadir = $request->session()->get('demo_checked_in') ? 1 : 0;
+            $myLeaves = collect($request->session()->get('demo_leaves', []))->map(fn($l) => (object) $l);
         }
 
         return view('staff.dashboard', compact(
@@ -70,9 +79,43 @@ class StaffController extends Controller
             'totalTerlambat',
             'totalIzin',
             'recentAttendances',
+            'myLeaves',
+            'latestSchedule',
             'location',
             'currentTab'
         ));
+    }
+
+    /**
+     * Halaman Catatan Operasional Staf
+     */
+    public function notes(Request $request)
+    {
+        $notes = OperationalData::getNotes();
+        return view('staff.notes', compact('notes'));
+    }
+
+    /**
+     * Simpan Catatan Shift dari Staf
+     */
+    public function storeNote(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:150',
+            'content' => 'required|string|max:1000',
+        ]);
+
+        $user = Auth::user();
+        OperationalData::saveNote([
+            'user_id' => Auth::id(),
+            'author_name' => $user->name ?? 'Diva Cahya',
+            'author_role' => 'staff',
+            'title' => $validated['title'],
+            'content' => $validated['content'],
+            'category' => 'shift',
+        ]);
+
+        return back()->with('success', 'Catatan shift berhasil dikirim.');
     }
 
     /**
@@ -93,15 +136,27 @@ class StaffController extends Controller
             $attachmentPath = $request->file('attachment')->store('leave_attachments', 'public');
         }
 
-        LeaveRequest::create([
-            'user_id' => Auth::id(),
-            'type' => $validated['type'],
-            'start_date' => $validated['start_date'],
-            'end_date' => $validated['end_date'],
-            'reason' => $validated['reason'],
-            'attachment' => $attachmentPath,
-            'status' => 'pending',
-        ]);
+        try {
+            LeaveRequest::create([
+                'user_id' => Auth::id(),
+                'type' => $validated['type'],
+                'start_date' => $validated['start_date'],
+                'end_date' => $validated['end_date'],
+                'reason' => $validated['reason'],
+                'attachment' => $attachmentPath,
+                'status' => 'pending',
+            ]);
+        } catch (\Throwable $e) {
+            $demoLeaves = $request->session()->get('demo_leaves', []);
+            array_unshift($demoLeaves, [
+                'type' => $validated['type'],
+                'start_date' => $validated['start_date'],
+                'end_date' => $validated['end_date'],
+                'reason' => $validated['reason'],
+                'status' => 'pending',
+            ]);
+            $request->session()->put('demo_leaves', $demoLeaves);
+        }
 
         return back()->with('success', 'Pengajuan izin berhasil dikirim untuk ditinjau oleh Owner.');
     }

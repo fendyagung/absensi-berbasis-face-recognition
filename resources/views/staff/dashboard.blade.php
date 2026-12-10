@@ -169,6 +169,35 @@
                     <span class="text-[11px] font-bold text-neutral-800">Jadwal</span>
                 </button>
             </div>
+
+            @if(session('success'))
+                <div class="mt-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                    ✓ {{ session('success') }}
+                </div>
+            @endif
+
+            <!-- Quick Actions: Pengajuan Izin & Unduh Jadwal PDF -->
+            <div class="mt-3 grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="document.getElementById('modalStaffLeave').classList.remove('hidden')"
+                        class="px-3 py-2.5 rounded-xl bg-neutral-900 hover:bg-black text-white text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+                    <span>📝</span>
+                    <span>Ajukan Izin</span>
+                </button>
+
+                @if(!empty($latestSchedule))
+                    <a href="{{ route('schedules.download', $latestSchedule['id']) }}"
+                       class="px-3 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+                        <span>📄</span>
+                        <span>Jadwal PDF</span>
+                    </a>
+                @else
+                    <button type="button" onclick="switchTab('history')"
+                            class="px-3 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-700 text-[11px] font-bold flex items-center justify-center gap-1.5 transition">
+                        <span>📅</span>
+                        <span>Kalender</span>
+                    </button>
+                @endif
+            </div>
         </div>
 
     </div>
@@ -279,6 +308,31 @@
                 @endif
             </div>
         </div>
+
+        <!-- Riwayat Pengajuan Izin Saya -->
+        @if(($myLeaves ?? collect())->isNotEmpty())
+            <div class="w-full rounded-2xl border border-neutral-200/80 p-3.5 bg-white shadow-xs space-y-2 mb-4">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-black text-neutral-800 uppercase">Pengajuan Izin Saya</span>
+                    <button type="button" onclick="document.getElementById('modalStaffLeave').classList.remove('hidden')" class="text-[10px] font-bold text-[#F99C19] hover:underline">+ Ajukan</button>
+                </div>
+                <div class="space-y-1.5">
+                    @foreach($myLeaves as $lv)
+                        <div class="p-2 rounded-xl bg-neutral-50 border border-neutral-100 flex items-center justify-between gap-2 text-[11px]">
+                            <div class="min-w-0">
+                                <span class="font-bold text-neutral-900 uppercase">{{ $lv->type }}</span>
+                                <span class="text-neutral-400">• {{ \Carbon\Carbon::parse($lv->start_date)->format('d M') }}</span>
+                                <p class="text-[10px] text-neutral-500 truncate">{{ $lv->reason }}</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold shrink-0
+                                {{ $lv->status === 'approved' ? 'bg-emerald-100 text-emerald-700' : ($lv->status === 'rejected' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800') }}">
+                                {{ $lv->status === 'approved' ? 'Disetujui' : ($lv->status === 'rejected' ? 'Ditolak' : 'Menunggu') }}
+                            </span>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <div class="h-4"></div>
     </div>
@@ -446,6 +500,49 @@
     <!-- iOS Home Bar Indicator -->
     <div class="absolute bottom-1 inset-x-0 flex justify-center items-center z-40 pointer-events-none">
         <div class="w-32 h-1 rounded-full bg-neutral-900 opacity-80"></div>
+    </div>
+
+    <!-- Modal Pengajuan Izin / Sakit / Cuti -->
+    <div id="modalStaffLeave" class="absolute inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 hidden">
+        <div class="bg-white rounded-3xl w-full p-5 shadow-2xl border border-neutral-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-neutral-900">Ajukan Izin / Sakit / Cuti</h3>
+                <button type="button" onclick="document.getElementById('modalStaffLeave').classList.add('hidden')" class="text-neutral-400 hover:text-neutral-700 text-sm">✕</button>
+            </div>
+            <form action="{{ route('staff.leave') }}" method="POST" enctype="multipart/form-data" class="space-y-2.5 text-xs">
+                @csrf
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Jenis Pengajuan</label>
+                    <select name="type" class="w-full px-3 py-2 rounded-xl border border-neutral-300 focus:outline-none focus:ring-1 focus:ring-[#F99C19]">
+                        <option value="izin">Izin</option>
+                        <option value="sakit">Sakit</option>
+                        <option value="cuti">Cuti</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold text-neutral-700 mb-1">Dari Tanggal</label>
+                        <input type="date" name="start_date" value="{{ date('Y-m-d') }}" required class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-neutral-700 mb-1">Sampai Tanggal</label>
+                        <input type="date" name="end_date" value="{{ date('Y-m-d') }}" required class="w-full px-2.5 py-2 rounded-xl border border-neutral-300 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Alasan</label>
+                    <textarea name="reason" rows="2" required placeholder="Jelaskan alasan izin/sakit..." class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs"></textarea>
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Lampiran Foto (Opsional)</label>
+                    <input type="file" name="attachment" accept="image/*" class="w-full text-[11px]">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="document.getElementById('modalStaffLeave').classList.add('hidden')" class="px-4 py-2 rounded-xl font-bold text-neutral-500">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#F99C19] hover:bg-[#E28608] text-white font-extrabold">Kirim Pengajuan</button>
+                </div>
+            </form>
+        </div>
     </div>
 
 </div>

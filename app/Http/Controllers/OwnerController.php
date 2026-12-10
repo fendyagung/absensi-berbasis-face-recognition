@@ -6,10 +6,12 @@ use App\Models\Attendance;
 use App\Models\CompanyLocation;
 use App\Models\LeaveRequest;
 use App\Models\User;
+use App\Support\OperationalData;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class OwnerController extends Controller
 {
@@ -208,7 +210,8 @@ class OwnerController extends Controller
         }
 
         if (!$location) {
-            $location = (object) [
+            $demoLoc = $request->session()->get('demo_location');
+            $location = $demoLoc ? (object) $demoLoc : (object) [
                 'name' => 'Kopi CaraKita Condongcatur',
                 'address' => 'Jl. Cendrawasih No.193b, Condongcatur, Sleman, Yogyakarta',
                 'latitude' => -7.74679150,
@@ -554,20 +557,25 @@ class OwnerController extends Controller
     public function updateLocation(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string',
-            'address' => 'required|string',
+            'name' => 'required|string|max:255',
+            'address' => 'required|string|max:500',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
-            'radius_meters' => 'required|integer|min:10',
+            'radius_meters' => 'required|integer|min:10|max:5000',
             'work_start_time' => 'required',
             'work_end_time' => 'required',
         ]);
 
-        $location = CompanyLocation::firstOrNew(['id' => 1]);
-        $location->fill($validated);
-        $location->save();
+        try {
+            $location = CompanyLocation::firstOrNew(['id' => 1]);
+            $location->fill($validated);
+            $location->save();
 
-        return back()->with('success', 'Lokasi dan Geofencing Kedai Kopi Cara Kita berhasil diperbarui!');
+            return back()->with('success', 'Lokasi geofencing dan jam kerja Kedai Kopi Cara Kita berhasil diperbarui!');
+        } catch (\Throwable $e) {
+            $request->session()->put('demo_location', $validated);
+            return back()->with('success', 'Mode Demo: Pengaturan lokasi & jam kerja diperbarui.');
+        }
     }
 
     /**
@@ -579,12 +587,145 @@ class OwnerController extends Controller
             'status' => 'required|in:approved,rejected',
         ]);
 
-        $leave = LeaveRequest::findOrFail($id);
-        $leave->update([
-            'status' => $request->status,
-            'approved_by' => auth()->id(),
+        try {
+            $leave = LeaveRequest::findOrFail($id);
+            $leave->update([
+                'status' => $request->status,
+                'approved_by' => auth()->id(),
+            ]);
+
+            return back()->with('success', 'Pengajuan izin telah diperbarui.');
+        } catch (\Throwable $e) {
+            return back()->with('success', 'Mode Demo: Status pengajuan izin telah diperbarui.');
+        }
+    }
+
+    /**
+     * Halaman Web Jadwal Shift (Owner)
+     */
+    public function webSchedule(Request $request)
+    {
+        $user = $this->resolveOwnerUser($request);
+        $schedules = OperationalData::getSchedules();
+
+        return view('web.owner.schedule', compact('user', 'schedules'));
+    }
+
+    /**
+     * Halaman Mobile Jadwal Shift (Owner)
+     */
+    public function mobileSchedule(Request $request)
+    {
+        $schedules = OperationalData::getSchedules();
+        return view('owner.schedule', compact('schedules'));
+    }
+
+    /**
+     * Upload Jadwal Shift PDF (Owner Web & Mobile)
+     */
+    public function storeSchedule(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'nullable|string|max:255',
+            'period' => 'nullable|string|max:100',
+            'notes' => 'nullable|string|max:500',
+            'schedule_pdf' => 'required|file|mimes:pdf|max:5120',
         ]);
 
-        return back()->with('success', 'Pengajuan izin telah diperbarui.');
+        $file = $request->file('schedule_pdf');
+        $originalName = $file->getClientOriginalName();
+        $filePath = $file->store('schedules', 'public');
+
+        $title = $validated['title'] ?: pathinfo($originalName, PATHINFO_FILENAME);
+
+        OperationalData::saveSchedule([
+            'title' => $title,
+            'period' => $validated['period'] ?: Carbon::now()->locale('id')->isoFormat('MMMM Y'),
+            'file_path' => $filePath,
+            'original_name' => $originalName,
+            'notes' => $validated['notes'] ?? null,
+            'uploaded_by' => Auth::id(),
+        ]);
+
+        return back()->with('success', "Jadwal shift \"{$originalName}\" berhasil diunggah dan dibagikan ke staf.");
+    }
+
+    /**
+     * Download Jadwal Shift PDF
+     */
+    public function downloadSchedule($id)
+    {
+        $schedule = OperationalData::findSchedule($id);
+        if (!$schedule || empty($schedule['file_path']) || !Storage::disk('public')->exists($schedule['file_path'])) {
+            return back()->with('error', 'File jadwal PDF tidak ditemukan.');
+        }
+
+        return Storage::disk('public')->download(
+            $schedule['file_path'],
+            $schedule['original_name'] ?? 'Jadwal_Carakita.pdf'
+        );
+    }
+
+    /**
+     * Hapus Jadwal Shift
+     */
+    public function deleteSchedule($id)
+    {
+        OperationalData::deleteSchedule($id);
+        return back()->with('success', 'Jadwal shift berhasil dihapus.');
+    }
+
+    /**
+     * Halaman Web Catatan Operasional (Owner)
+     */
+    public function webNotes(Request $request)
+    {
+        $user = $this->resolveOwnerUser($request);
+        $notes = OperationalData::getNotes();
+
+        return view('web.owner.notes', compact('user', 'notes'));
+    }
+
+    /**
+     * Halaman Mobile Catatan Operasional (Owner)
+     */
+    public function mobileNotes(Request $request)
+    {
+        $notes = OperationalData::getNotes();
+        return view('owner.notes', compact('notes'));
+    }
+
+    /**
+     * Simpan Catatan Operasional (Owner)
+     */
+    public function storeNote(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:150',
+            'content' => 'required|string|max:1000',
+            'category' => 'nullable|in:pengumuman,operasional,shift',
+        ]);
+
+        $user = $this->resolveOwnerUser($request);
+
+        OperationalData::saveNote([
+            'user_id' => Auth::id(),
+            'author_name' => $user->name ?? 'Fransiskus Herdyan',
+            'author_role' => 'owner',
+            'title' => $validated['title'],
+            'content' => $validated['content'],
+            'category' => $validated['category'] ?? 'pengumuman',
+        ]);
+
+        return back()->with('success', 'Catatan operasional berhasil ditambahkan.');
+    }
+
+    /**
+     * Hapus Catatan Operasional
+     */
+    public function deleteNote($id)
+    {
+        OperationalData::deleteNote($id);
+        return back()->with('success', 'Catatan berhasil dihapus.');
     }
 }

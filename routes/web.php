@@ -55,10 +55,9 @@ Route::get('/attendance/location', function () {
     return view('attendance.location');
 })->name('attendance.location');
 
-// Layar Catatan Coming Soon (Figma)
-Route::get('/staff/notes', function () {
-    return view('staff.notes');
-})->name('staff.notes');
+// Layar Catatan Operasional Staf
+Route::get('/staff/notes', [StaffController::class, 'notes'])->name('staff.notes');
+Route::post('/staff/notes', [StaffController::class, 'storeNote'])->name('staff.notes.store');
 
 // Layar Riwayat Presensi (Figma)
 Route::get('/staff/history', function () {
@@ -81,15 +80,16 @@ Route::get('/owner/attendance-list', function () {
     return view('owner.attendance-list');
 })->name('owner.attendance-list');
 
-// 3. Notes Coming Soon Owner
-Route::get('/owner/notes', function () {
-    return view('owner.notes');
-})->name('owner.notes');
+// 3. Catatan Operasional Owner
+Route::get('/owner/notes', [OwnerController::class, 'mobileNotes'])->name('owner.notes');
+Route::post('/owner/notes', [OwnerController::class, 'storeNote'])->name('owner.notes.store');
+Route::delete('/owner/notes/{id}', [OwnerController::class, 'deleteNote'])->name('owner.notes.delete');
 
 // 4. Up Schedule (Jadwal)
-Route::get('/owner/schedule', function () {
-    return view('owner.schedule');
-})->name('owner.schedule');
+Route::get('/owner/schedule', [OwnerController::class, 'mobileSchedule'])->name('owner.schedule');
+Route::post('/owner/schedule', [OwnerController::class, 'storeSchedule'])->name('owner.schedule.store');
+Route::delete('/owner/schedule/{id}', [OwnerController::class, 'deleteSchedule'])->name('owner.schedule.delete');
+Route::get('/schedules/{id}/download', [OwnerController::class, 'downloadSchedule'])->name('schedules.download');
 
 // 5. History Absen Harian Owner
 Route::get('/owner/attendance-history', function () {
@@ -154,11 +154,15 @@ Route::prefix('web')->name('web.')->group(function () {
 
     // Web Owner
     Route::get('/owner/dashboard', [OwnerController::class, 'webDashboard'])->name('owner.dashboard');
+    Route::post('/owner/location', [OwnerController::class, 'updateLocation'])->name('owner.location');
+    Route::post('/owner/leave/{id}', [OwnerController::class, 'handleLeave'])->name('owner.leave');
     Route::get('/owner/report', [OwnerController::class, 'webReport'])->name('owner.report');
     Route::get('/owner/employees', [OwnerController::class, 'webEmployees'])->name('owner.employees');
     Route::post('/owner/employees', [OwnerController::class, 'storeEmployee'])->name('owner.employees.store');
     Route::get('/owner/attendance-history', [OwnerController::class, 'webAttendanceHistory'])->name('owner.attendance-history');
     Route::get('/owner/leave-approvals', [OwnerController::class, 'webLeaveApprovals'])->name('owner.leave-approvals');
+    Route::get('/owner/schedule', [OwnerController::class, 'webSchedule'])->name('owner.schedule');
+    Route::get('/owner/notes', [OwnerController::class, 'webNotes'])->name('owner.notes');
 
     // Web Finance
     Route::get('/finance/dashboard', [FinanceController::class, 'webDashboard'])->name('finance.dashboard');
