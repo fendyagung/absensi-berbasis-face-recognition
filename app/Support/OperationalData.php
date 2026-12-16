@@ -102,6 +102,40 @@ class OperationalData
         Storage::disk('local')->put(self::SCHEDULE_FILE, json_encode($items, JSON_PRETTY_PRINT));
     }
 
+    public static function updateSchedule(int|string $id, array $payload): void
+    {
+        try {
+            $item = Schedule::find($id);
+            if ($item) {
+                $item->update(array_filter([
+                    'title' => $payload['title'] ?? null,
+                    'period' => $payload['period'] ?? null,
+                    'notes' => $payload['notes'] ?? null,
+                    'file_path' => $payload['file_path'] ?? null,
+                    'original_name' => $payload['original_name'] ?? null,
+                ], fn($v) => $v !== null));
+                return;
+            }
+        } catch (\Throwable $e) {
+            // Fall through to JSON
+        }
+
+        $items = self::readJson(self::SCHEDULE_FILE)->map(function ($row) use ($id, $payload) {
+            if ((int) ($row['id'] ?? 0) === (int) $id) {
+                $row['title'] = $payload['title'] ?? $row['title'];
+                $row['period'] = $payload['period'] ?? ($row['period'] ?? '-');
+                $row['notes'] = $payload['notes'] ?? ($row['notes'] ?? null);
+                if (!empty($payload['file_path'])) {
+                    $row['file_path'] = $payload['file_path'];
+                    $row['original_name'] = $payload['original_name'];
+                }
+            }
+            return $row;
+        })->values()->all();
+
+        Storage::disk('local')->put(self::SCHEDULE_FILE, json_encode($items, JSON_PRETTY_PRINT));
+    }
+
     public static function getNotes(): Collection
     {
         try {
@@ -192,6 +226,39 @@ class OperationalData
             ->all();
 
         Storage::disk('local')->put(self::NOTE_FILE, json_encode($items, JSON_PRETTY_PRINT));
+    }
+
+    public static function updateNote(int|string $id, array $payload): void
+    {
+        try {
+            $note = Note::find($id);
+            if ($note) {
+                $note->update([
+                    'title' => $payload['title'],
+                    'content' => $payload['content'],
+                    'category' => $payload['category'] ?? $note->category,
+                ]);
+                return;
+            }
+        } catch (\Throwable $e) {
+            // Fall through to JSON
+        }
+
+        $items = self::readJson(self::NOTE_FILE);
+        if ($items->isEmpty()) {
+            $items = self::getNotes();
+        }
+
+        $updated = $items->map(function ($row) use ($id, $payload) {
+            if ((int) ($row['id'] ?? 0) === (int) $id) {
+                $row['title'] = $payload['title'];
+                $row['content'] = $payload['content'];
+                $row['category'] = $payload['category'] ?? ($row['category'] ?? 'operasional');
+            }
+            return $row;
+        })->values()->all();
+
+        Storage::disk('local')->put(self::NOTE_FILE, json_encode($updated, JSON_PRETTY_PRINT));
     }
 
     private static function readJson(string $path): Collection

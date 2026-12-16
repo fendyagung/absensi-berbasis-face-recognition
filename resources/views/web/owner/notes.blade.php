@@ -57,13 +57,20 @@
                         <h3 class="text-sm font-extrabold text-neutral-900">{{ $note['title'] }}</h3>
                     </div>
 
-                    <form action="{{ route('owner.notes.delete', $note['id']) }}" method="POST" onsubmit="return confirm('Hapus catatan ini?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold transition">
-                            Hapus
+                    <div class="flex items-center gap-1.5">
+                        <button type="button"
+                                onclick='openEditNoteModal(@json($note))'
+                                class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition">
+                            Edit
                         </button>
-                    </form>
+                        <form action="{{ route('owner.notes.delete', $note['id']) }}" method="POST" onsubmit="return confirm('Hapus catatan ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[11px] font-bold transition">
+                                Hapus
+                            </button>
+                        </form>
+                    </div>
                 </div>
                 <p class="text-xs text-neutral-700 mt-2 leading-relaxed">{{ $note['content'] }}</p>
             </div>
@@ -74,4 +81,50 @@
         @endforelse
     </div>
 </div>
+
+<!-- Modal Edit Catatan -->
+<div id="webModalEditNote" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-neutral-200">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-extrabold text-neutral-900">Edit Catatan Operasional</h3>
+            <button type="button" onclick="document.getElementById('webModalEditNote').classList.add('hidden')" class="text-neutral-400 hover:text-neutral-700">✕</button>
+        </div>
+        <form id="formEditNote" method="POST" class="space-y-3.5 text-xs">
+            @csrf
+            @method('PUT')
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Judul Catatan</label>
+                <input type="text" name="title" id="editNoteTitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Kategori</label>
+                <select name="category" id="editNoteCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                    <option value="pengumuman">Pengumuman Owner</option>
+                    <option value="operasional">Operasional Kedai</option>
+                    <option value="shift">Serah Terima Shift</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Isi Catatan</label>
+                <textarea name="content" id="editNoteContent" rows="4" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('webModalEditNote').classList.add('hidden')" class="px-4 py-2 rounded-xl font-bold text-neutral-500 hover:bg-neutral-100">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-[#F99C19] hover:bg-[#E28608] text-white font-extrabold shadow-xs">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    function openEditNoteModal(note) {
+        document.getElementById('formEditNote').action = '/owner/notes/' + note.id;
+        document.getElementById('editNoteTitle').value = note.title || '';
+        document.getElementById('editNoteCategory').value = note.category || 'operasional';
+        document.getElementById('editNoteContent').value = note.content || '';
+        document.getElementById('webModalEditNote').classList.remove('hidden');
+    }
+</script>
+@endpush

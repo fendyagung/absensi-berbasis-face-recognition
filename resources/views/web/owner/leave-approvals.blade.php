@@ -53,12 +53,12 @@
                             <td class="px-5 py-3.5 text-right">
                                 @if(!empty($leave['is_db']) && $leave['status'] === 'pending')
                                     <div class="inline-flex items-center gap-1.5">
-                                        <form action="{{ route('owner.leave', $leave['id']) }}" method="POST">
+                                        <form action="{{ route('web.owner.leave', $leave['id']) }}" method="POST">
                                             @csrf
                                             <input type="hidden" name="status" value="approved">
                                             <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold">Setujui</button>
                                         </form>
-                                        <form action="{{ route('owner.leave', $leave['id']) }}" method="POST">
+                                        <form action="{{ route('web.owner.leave', $leave['id']) }}" method="POST">
                                             @csrf
                                             <input type="hidden" name="status" value="rejected">
                                             <button type="submit" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-[11px] font-bold">Tolak</button>

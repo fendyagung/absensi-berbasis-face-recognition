@@ -70,23 +70,24 @@
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-right">
-                                @if(!empty($emp['is_db']))
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <form action="{{ route('owner.employee.toggle', $emp['id']) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold text-[10px]">
-                                                {{ $emp['is_active'] ? 'Nonaktifkan' : 'Aktifkan' }}
-                                            </button>
-                                        </form>
-                                        <form action="{{ route('owner.employee.delete', $emp['id']) }}" method="POST" onsubmit="return confirm('Hapus karyawan {{ $emp['name'] }}?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-[10px]">Hapus</button>
-                                        </form>
-                                    </div>
-                                @else
-                                    <span class="text-[11px] text-neutral-400">Simulasi Demo</span>
-                                @endif
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button type="button"
+                                            onclick='openEditEmployeeModal(@json($emp))'
+                                            class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-[10px]">
+                                        ✏️ Edit
+                                    </button>
+                                    <form action="{{ route('web.owner.employees.toggle', $emp['id']) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-700 font-bold text-[10px]">
+                                            {{ $emp['is_active'] ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        </button>
+                                    </form>
+                                    <form action="{{ route('web.owner.employees.delete', $emp['id']) }}" method="POST" onsubmit="return confirm('Hapus karyawan {{ $emp['name'] }}?')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold text-[10px]">Hapus</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -128,10 +129,61 @@
         </form>
     </div>
 </div>
+
+<!-- Modal Edit Karyawan -->
+<div id="webModalEditEmployee" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-neutral-200">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-extrabold text-neutral-900">Edit Data Karyawan</h3>
+            <button type="button" onclick="document.getElementById('webModalEditEmployee').classList.add('hidden')" class="text-neutral-400 hover:text-neutral-700">✕</button>
+        </div>
+        <form id="formEditEmployee" method="POST" class="space-y-3.5 text-xs">
+            @csrf
+            @method('PUT')
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Nama Lengkap</label>
+                <input type="text" name="name" id="editEmpName" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Email</label>
+                <input type="email" name="email" id="editEmpEmail" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">No. Telepon</label>
+                <input type="text" name="phone_number" id="editEmpPhone" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Status Akun</label>
+                <select name="is_active" id="editEmpActive" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                    <option value="1">Aktif</option>
+                    <option value="0">Nonaktif</option>
+                </select>
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Reset Password (Opsional)</label>
+                <input type="password" name="password" placeholder="Kosongkan jika tidak ingin ubah password" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('webModalEditEmployee').classList.add('hidden')" class="px-4 py-2 rounded-xl font-bold text-neutral-500 hover:bg-neutral-100">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-[#F99C19] hover:bg-[#E28608] text-white font-extrabold shadow-xs">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
 <script>
+    function openEditEmployeeModal(emp) {
+        const form = document.getElementById('formEditEmployee');
+        form.action = '/web/owner/employees/' + emp.id;
+        document.getElementById('editEmpName').value = emp.name || '';
+        document.getElementById('editEmpEmail').value = emp.email || '';
+        document.getElementById('editEmpPhone').value = emp.phone_number && emp.phone_number !== '-' ? emp.phone_number : '';
+        document.getElementById('editEmpActive').value = emp.is_active ? '1' : '0';
+        document.getElementById('webModalEditEmployee').classList.remove('hidden');
+    }
+
     document.getElementById('webEmployeeSearch')?.addEventListener('input', function (e) {
         const q = e.target.value.toLowerCase().trim();
         document.querySelectorAll('.web-emp-row').forEach(row => {

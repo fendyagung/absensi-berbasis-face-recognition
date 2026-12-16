@@ -6,6 +6,7 @@ use App\Models\Attendance;
 use App\Models\CompanyLocation;
 use App\Models\LeaveRequest;
 use App\Models\User;
+use App\Services\CarakitaAiService;
 use App\Support\OperationalData;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -320,20 +321,85 @@ class OwnerController extends Controller
 
         if ($employees->isEmpty()) {
             $isDemoData = true;
-            $employees = collect($this->getDemoStaff())->map(fn($s) => [
-                'id' => $s['id'],
-                'name' => $s['name'],
-                'email' => $s['email'],
-                'phone_number' => $s['phone_number'],
-                'division' => $s['division'],
-                'type' => $s['type'],
-                'is_active' => $s['is_active'],
-                'has_face' => true,
-                'is_db' => false,
-            ]);
+            $overrides = $request->session()->get('demo_employees_overrides', []);
+            $deletedIds = $request->session()->get('demo_employees_deleted', []);
+
+            $employees = collect($this->getDemoStaff())
+                ->reject(fn($s) => in_array((int) $s['id'], $deletedIds, true))
+                ->map(function ($s) use ($overrides) {
+                    $ov = $overrides[$s['id']] ?? [];
+                    return [
+                        'id' => $s['id'],
+                        'name' => $ov['name'] ?? $s['name'],
+                        'email' => $ov['email'] ?? $s['email'],
+                        'phone_number' => $ov['phone_number'] ?? $s['phone_number'],
+                        'division' => $s['division'],
+                        'type' => $s['type'],
+                        'is_active' => array_key_exists('is_active', $ov) ? (bool) $ov['is_active'] : $s['is_active'],
+                        'has_face' => true,
+                        'is_db' => false,
+                    ];
+                })
+                ->values();
         }
 
         return view('web.owner.employees', compact('user', 'employees', 'isDemoData'));
+    }
+
+    /**
+     * Edit Data Karyawan dari Owner (Web & Mobile)
+     */
+    public function updateEmployee(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone_number' => 'nullable|string|max:20',
+            'is_active' => 'nullable|boolean',
+            'password' => 'nullable|string|min:6',
+        ]);
+
+        try {
+            $employee = User::find($id);
+            if ($employee) {
+                if ($employee->role === 'owner') {
+                    return back()->with('error', 'Akun Owner diedit melalui menu Profil Owner.');
+                }
+
+                $emailTaken = User::where('email', $validated['email'])
+                    ->where('id', '!=', $employee->id)
+                    ->exists();
+                if ($emailTaken) {
+                    return back()->with('error', 'Email tersebut sudah dipakai oleh akun lain.');
+                }
+
+                $employee->name = $validated['name'];
+                $employee->email = $validated['email'];
+                $employee->phone_number = $validated['phone_number'] ?? $employee->phone_number;
+                if ($request->has('is_active')) {
+                    $employee->is_active = $request->boolean('is_active');
+                }
+                if (!empty($validated['password'])) {
+                    $employee->password = Hash::make($validated['password']);
+                }
+                $employee->save();
+
+                return back()->with('success', "Data karyawan {$employee->name} berhasil diperbarui.");
+            }
+        } catch (\Throwable $e) {
+            // Fall through to demo session override
+        }
+
+        $overrides = $request->session()->get('demo_employees_overrides', []);
+        $overrides[$id] = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone_number' => $validated['phone_number'] ?? '-',
+            'is_active' => $request->has('is_active') ? $request->boolean('is_active') : true,
+        ];
+        $request->session()->put('demo_employees_overrides', $overrides);
+
+        return back()->with('success', "Data karyawan {$validated['name']} berhasil diperbarui.");
     }
 
     /**
@@ -516,39 +582,64 @@ class OwnerController extends Controller
     /**
      * Nonaktifkan / Aktifkan Kembali Akun Karyawan (Misal Karyawan Resign)
      */
-    public function toggleStatus($id)
+    public function toggleStatus(Request $request, $id)
     {
-        $employee = User::findOrFail($id);
+        try {
+            $employee = User::find($id);
+            if ($employee) {
+                if ($employee->role === 'owner') {
+                    return back()->with('error', 'Akun Owner tidak dapat dinonaktifkan.');
+                }
 
-        if ($employee->role === 'owner') {
-            return back()->with('error', 'Akun Owner tidak dapat dinonaktifkan.');
+                $employee->is_active = !$employee->is_active;
+                $employee->save();
+
+                $statusText = $employee->is_active
+                    ? 'diaktifkan kembali'
+                    : 'dinonaktifkan (karyawan resign/berhenti)';
+
+                return back()->with('success', "Akun karyawan {$employee->name} berhasil {$statusText}.");
+            }
+        } catch (\Throwable $e) {
+            // Fall through to demo toggle
         }
 
-        $employee->is_active = !$employee->is_active;
-        $employee->save();
+        $overrides = $request->session()->get('demo_employees_overrides', []);
+        $current = $overrides[$id]['is_active'] ?? true;
+        $overrides[$id]['is_active'] = !$current;
+        $request->session()->put('demo_employees_overrides', $overrides);
 
-        $statusText = $employee->is_active 
-            ? 'diaktifkan kembali' 
-            : 'dinonaktifkan (karyawan resign/berhenti)';
-
-        return back()->with('success', "Akun karyawan {$employee->name} berhasil {$statusText}.");
+        return back()->with('success', 'Status karyawan berhasil diperbarui.');
     }
 
     /**
      * Hapus Akun Karyawan
      */
-    public function deleteEmployee($id)
+    public function deleteEmployee(Request $request, $id)
     {
-        $employee = User::findOrFail($id);
-        
-        if ($employee->role === 'owner') {
-            return back()->with('error', 'Akun Owner tidak dapat dihapus.');
+        try {
+            $employee = User::find($id);
+            if ($employee) {
+                if ($employee->role === 'owner') {
+                    return back()->with('error', 'Akun Owner tidak dapat dihapus.');
+                }
+
+                $name = $employee->name;
+                $employee->delete();
+
+                return back()->with('success', "Data karyawan {$name} telah dihapus dari sistem.");
+            }
+        } catch (\Throwable $e) {
+            // Fall through to demo delete
         }
 
-        $name = $employee->name;
-        $employee->delete();
+        $deletedIds = $request->session()->get('demo_employees_deleted', []);
+        if (!in_array((int) $id, $deletedIds, true)) {
+            $deletedIds[] = (int) $id;
+            $request->session()->put('demo_employees_deleted', $deletedIds);
+        }
 
-        return back()->with('success', "Data karyawan {$name} telah dihapus dari sistem.");
+        return back()->with('success', 'Data karyawan telah dihapus dari daftar.');
     }
 
     /**
@@ -676,6 +767,35 @@ class OwnerController extends Controller
     }
 
     /**
+     * Edit Jadwal Shift
+     */
+    public function updateSchedule(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'period' => 'nullable|string|max:100',
+            'notes' => 'nullable|string|max:500',
+            'schedule_pdf' => 'nullable|file|mimes:pdf|max:5120',
+        ]);
+
+        $payload = [
+            'title' => $validated['title'],
+            'period' => $validated['period'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+        ];
+
+        if ($request->hasFile('schedule_pdf')) {
+            $file = $request->file('schedule_pdf');
+            $payload['original_name'] = $file->getClientOriginalName();
+            $payload['file_path'] = $file->store('schedules', 'public');
+        }
+
+        OperationalData::updateSchedule($id, $payload);
+
+        return back()->with('success', 'Jadwal shift berhasil diperbarui.');
+    }
+
+    /**
      * Halaman Web Catatan Operasional (Owner)
      */
     public function webNotes(Request $request)
@@ -721,11 +841,105 @@ class OwnerController extends Controller
     }
 
     /**
+     * Edit Catatan Operasional
+     */
+    public function updateNote(Request $request, $id)
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:150',
+            'content' => 'required|string|max:1000',
+            'category' => 'nullable|in:pengumuman,operasional,shift',
+        ]);
+
+        OperationalData::updateNote($id, $validated);
+
+        return back()->with('success', 'Catatan operasional berhasil diperbarui.');
+    }
+
+    /**
      * Hapus Catatan Operasional
      */
     public function deleteNote($id)
     {
         OperationalData::deleteNote($id);
         return back()->with('success', 'Catatan berhasil dihapus.');
+    }
+
+    /**
+     * Edit Profil Owner (Nama, Email, No HP, Foto, Password)
+     */
+    public function updateProfile(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone_number' => 'nullable|string|max:20',
+            'new_password' => 'nullable|string|min:6',
+            'avatar' => 'nullable|image|max:2048',
+        ]);
+
+        $avatarPath = null;
+        if ($request->hasFile('avatar')) {
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+        }
+
+        try {
+            $owner = Auth::check() && Auth::user()->role === 'owner'
+                ? Auth::user()
+                : User::where('role', 'owner')->first();
+
+            if ($owner) {
+                $owner->name = $validated['name'];
+                $owner->email = $validated['email'];
+                if (array_key_exists('phone_number', $validated)) {
+                    $owner->phone_number = $validated['phone_number'];
+                }
+                if ($avatarPath) {
+                    $owner->avatar = $avatarPath;
+                }
+                if (!empty($validated['new_password'])) {
+                    $owner->password = Hash::make($validated['new_password']);
+                }
+                $owner->save();
+
+                return back()->with('success', 'Profil Owner berhasil diperbarui.');
+            }
+        } catch (\Throwable $e) {
+            // Fall through to demo session
+        }
+
+        $demoUser = $request->session()->get('demo_user', [
+            'id' => 1,
+            'role' => 'owner',
+            'is_active' => true,
+        ]);
+        $demoUser['name'] = $validated['name'];
+        $demoUser['email'] = $validated['email'];
+        $demoUser['phone_number'] = $validated['phone_number'] ?? ($demoUser['phone_number'] ?? null);
+        if ($avatarPath) {
+            $demoUser['avatar'] = $avatarPath;
+        }
+        $request->session()->put('demo_user', $demoUser);
+
+        return back()->with('success', 'Profil Owner berhasil diperbarui.');
+    }
+
+    /**
+     * Endpoint Asisten CK AI (Google Gemini API + Fallback Data Presensi Lokal)
+     */
+    public function askChatbot(Request $request, CarakitaAiService $ai)
+    {
+        $validated = $request->validate([
+            'question' => 'required|string|max:500',
+        ]);
+
+        $result = $ai->ask($validated['question']);
+
+        return response()->json([
+            'success' => true,
+            'reply' => $result['reply'],
+            'engine' => $result['engine'],
+            'model' => $result['model'],
+        ]);
     }
 }

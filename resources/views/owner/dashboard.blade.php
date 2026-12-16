@@ -234,10 +234,11 @@
                 <h2 class="text-sm font-black text-neutral-900 uppercase">
                     {{ strtoupper($user->name ?? 'FRANSISKUS HERDYAN') }}
                 </h2>
-                <a href="#" class="text-[10px] font-bold text-[#F99C19] hover:underline flex items-center gap-1 mt-0.5">
-                    <span>edit foto</span>
+                <button type="button" onclick="document.getElementById('modalEditOwnerProfile').classList.remove('hidden')"
+                        class="text-[10px] font-bold text-[#F99C19] hover:underline flex items-center gap-1 mt-0.5">
+                    <span>edit profil &amp; foto</span>
                     <span>→</span>
-                </a>
+                </button>
             </div>
         </div>
 
@@ -372,6 +373,39 @@
         <div class="w-32 h-1 rounded-full bg-neutral-900 opacity-80"></div>
     </div>
 
+    <!-- Modal Edit Profil Owner -->
+    <div id="modalEditOwnerProfile" class="absolute inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-3 hidden">
+        <div class="bg-white rounded-3xl w-full p-5 shadow-2xl border border-neutral-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-black text-neutral-900">Edit Profil Owner</h3>
+                <button type="button" onclick="document.getElementById('modalEditOwnerProfile').classList.add('hidden')" class="text-neutral-400 hover:text-neutral-700 text-sm">✕</button>
+            </div>
+            <form action="{{ route('web.owner.profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-2.5 text-xs">
+                @csrf
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Nama Owner</label>
+                    <input type="text" name="name" value="{{ $user->name ?? 'Fransiskus Herdyan' }}" required class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Email</label>
+                    <input type="email" name="email" value="{{ $user->email ?? 'fransiskus_herdyan@gmail.com' }}" required class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">No. Telepon</label>
+                    <input type="text" name="phone_number" value="{{ $user->phone_number ?? '081234567890' }}" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold text-neutral-700 mb-1">Password Baru (Opsional)</label>
+                    <input type="password" name="new_password" placeholder="Kosongkan jika tidak ubah" class="w-full px-3 py-2 rounded-xl border border-neutral-300 text-xs">
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="document.getElementById('modalEditOwnerProfile').classList.add('hidden')" class="px-4 py-2 rounded-xl font-bold text-neutral-500">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#F99C19] hover:bg-[#E28608] text-white font-extrabold">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 </div>
 @endsection
 
@@ -400,7 +434,7 @@
         });
     }
 
-    function sendCkAiPrompt(preset) {
+    async function sendCkAiPrompt(preset) {
         const input = document.getElementById('ckAiInput');
         const query = (preset || input.value || '').trim();
         if (!query) return;
@@ -414,20 +448,49 @@
         userMsg.textContent = query;
         box.appendChild(userMsg);
 
+        if (!preset) input.value = '';
+
         const aiMsg = document.createElement('div');
         aiMsg.className = 'mr-auto max-w-[92%] rounded-2xl rounded-bl-sm bg-neutral-100 border border-neutral-200 text-neutral-800 px-3.5 py-2.5 text-xs space-y-1 shadow-2xs';
-        const qLower = query.toLowerCase();
-        if (qLower.includes('syahla')) {
-            aiMsg.innerHTML = '<div class="font-black text-[#F99C19] text-[10px] uppercase">CK AI • Rekap Presensi</div><p class="leading-relaxed"><strong>Syahla (Bar Full-time)</strong>: Total hadir bulan ini <strong>21/24 hari</strong> (19 tepat waktu, 2 terlambat 5-8 menit). Lokasi terverifikasi di Kopi CaraKita Condongcatur.</p>';
-        } else if (qLower.includes('pdf')) {
-            aiMsg.innerHTML = '<div class="font-black text-[#F99C19] text-[10px] uppercase">CK AI • Ekspor Laporan</div><p class="leading-relaxed">Rekap siap diunduh melalui menu <a href="{{ route("finance.export") }}" class="underline font-bold text-amber-700">Download CSV/Excel Payroll</a> atau lihat di menu <strong>Laporan</strong>.</p>';
-        } else {
-            aiMsg.innerHTML = '<div class="font-black text-[#F99C19] text-[10px] uppercase">CK AI • Ringkasan Kedai</div><p class="leading-relaxed">Total staf terdaftar: <strong>{{ $totalEmployees ?? 12 }} karyawan</strong>. Hadir tepat waktu hari ini: <strong>{{ $totalHadir ?? 0 }}</strong>, terlambat: <strong>{{ $totalTerlambat ?? 0 }}</strong>.</p>';
-        }
+        aiMsg.innerHTML = '<div class="font-black text-[#F99C19] text-[10px] uppercase">CK AI</div><p class="text-neutral-400 italic">Menganalisis data presensi...</p>';
         box.appendChild(aiMsg);
         box.scrollTop = box.scrollHeight;
-        if (!preset) input.value = '';
+
+        try {
+            const res = await fetch('{{ route("owner.chatbot.ask") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ question: query })
+            });
+            const data = await res.json();
+            const badge = data.engine === 'gemini' ? 'CK AI • Gemini' : 'CK AI • Smart Data';
+            aiMsg.innerHTML = '';
+
+            const header = document.createElement('div');
+            header.className = 'font-black text-[#F99C19] text-[10px] uppercase';
+            header.textContent = badge;
+            aiMsg.appendChild(header);
+
+            const body = document.createElement('p');
+            body.className = 'leading-relaxed whitespace-pre-line';
+            body.textContent = data.reply || 'Maaf, tidak ada jawaban.';
+            aiMsg.appendChild(body);
+        } catch (err) {
+            aiMsg.innerHTML = '<div class="font-black text-red-500 text-[10px] uppercase">CK AI</div><p>Gagal terhubung ke server. Silakan coba lagi.</p>';
+        }
+        box.scrollTop = box.scrollHeight;
     }
+
+    document.getElementById('ckAiInput')?.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendCkAiPrompt();
+        }
+    });
 
     setInterval(() => {
         const el = document.getElementById('liveClockOwner');

@@ -82,6 +82,11 @@
                         </div>
 
                         <div class="flex items-center gap-2">
+                            <button type="button"
+                                    onclick='openEditScheduleModal(@json($sch))'
+                                    class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+                                Edit
+                            </button>
                             <a href="{{ route('schedules.download', $sch['id']) }}"
                                class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
                                 📥 Unduh PDF
@@ -100,4 +105,50 @@
         @endif
     </div>
 </div>
+
+<!-- Modal Edit Jadwal -->
+<div id="webModalEditSchedule" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-neutral-200">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-extrabold text-neutral-900">Edit Jadwal Shift</h3>
+            <button type="button" onclick="document.getElementById('webModalEditSchedule').classList.add('hidden')" class="text-neutral-400 hover:text-neutral-700">✕</button>
+        </div>
+        <form id="formEditSchedule" method="POST" enctype="multipart/form-data" class="space-y-3.5 text-xs">
+            @csrf
+            @method('PUT')
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Judul Jadwal</label>
+                <input type="text" name="title" id="editSchTitle" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Periode</label>
+                <input type="text" name="period" id="editSchPeriod" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Catatan</label>
+                <textarea name="notes" id="editSchNotes" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none"></textarea>
+            </div>
+            <div>
+                <label class="block font-bold text-neutral-700 mb-1">Ganti File PDF (Opsional)</label>
+                <input type="file" name="schedule_pdf" accept=".pdf,application/pdf" class="w-full px-3 py-2 rounded-xl border border-dashed border-amber-400 bg-amber-50/40 text-xs">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('webModalEditSchedule').classList.add('hidden')" class="px-4 py-2 rounded-xl font-bold text-neutral-500 hover:bg-neutral-100">Batal</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-[#F99C19] hover:bg-[#E28608] text-white font-extrabold shadow-xs">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    function openEditScheduleModal(sch) {
+        document.getElementById('formEditSchedule').action = '/owner/schedule/' + sch.id;
+        document.getElementById('editSchTitle').value = sch.title || '';
+        document.getElementById('editSchPeriod').value = sch.period && sch.period !== '-' ? sch.period : '';
+        document.getElementById('editSchNotes').value = sch.notes || '';
+        document.getElementById('webModalEditSchedule').classList.remove('hidden');
+    }
+</script>
+@endpush

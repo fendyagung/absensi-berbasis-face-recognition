@@ -174,6 +174,11 @@
                         <p class="text-xs font-bold text-white truncate">{{ $currentUser->name ?? 'Carakita Admin' }}</p>
                         <p class="text-[10px] text-neutral-400 truncate uppercase">{{ $roleLabel }}</p>
                     </div>
+                    @if($roleLabel === 'owner')
+                        <button type="button" onclick="document.getElementById('webModalOwnerProfile').classList.remove('hidden')" title="Edit Profil Owner" class="text-neutral-300 hover:text-[#F99C19] p-1 transition text-xs">
+                            ✏️
+                        </button>
+                    @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" title="Keluar" class="text-neutral-400 hover:text-red-400 p-1 transition">
@@ -253,6 +258,41 @@
 
         </div>
     </div>
+
+    @if(($activeRole ?? 'owner') === 'owner')
+        <!-- Modal Edit Profil Owner -->
+        <div id="webModalOwnerProfile" class="no-print fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+            <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl border border-neutral-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-base font-extrabold text-neutral-900">Edit Profil Owner</h3>
+                    <button type="button" onclick="document.getElementById('webModalOwnerProfile').classList.add('hidden')" class="text-neutral-400 hover:text-neutral-700">✕</button>
+                </div>
+                <form action="{{ route('web.owner.profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-3.5 text-xs">
+                    @csrf
+                    <div>
+                        <label class="block font-bold text-neutral-700 mb-1">Nama Owner</label>
+                        <input type="text" name="name" value="{{ $currentUser->name ?? 'Fransiskus Herdyan' }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-neutral-700 mb-1">Email</label>
+                        <input type="email" name="email" value="{{ $currentUser->email ?? 'fransiskus_herdyan@gmail.com' }}" required class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-neutral-700 mb-1">No. Telepon</label>
+                        <input type="text" name="phone_number" value="{{ $currentUser->phone_number ?? '081234567890' }}" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-neutral-700 mb-1">Password Baru (Opsional)</label>
+                        <input type="password" name="new_password" placeholder="Kosongkan jika tidak ingin ubah" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-[#F99C19] focus:outline-none">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="document.getElementById('webModalOwnerProfile').classList.add('hidden')" class="px-4 py-2 rounded-xl font-bold text-neutral-500 hover:bg-neutral-100">Batal</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-[#F99C19] hover:bg-[#E28608] text-white font-extrabold shadow-xs">Simpan Profil</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 
     <script>
         function toggleWebSidebar(open) {

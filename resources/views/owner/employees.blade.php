@@ -51,20 +51,44 @@
 
     <!-- Employee List Container (Compact 4 Items Preview) -->
     <div class="flex-1 w-full space-y-2 overflow-y-auto no-scrollbar pb-2" id="employeeListContainer">
+        @if(session('success'))
+            <div class="p-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">
+                ✓ {{ session('success') }}
+            </div>
+        @endif
+
         @php
-            $allStaff = [
-                ['name' => 'Diva Cahya', 'role' => 'Application Engineer / Barista', 'email' => 'divacahya@gmail.com'],
-                ['name' => 'Syahla Ariska', 'role' => 'Head Barista', 'email' => 'syahlaariska@gmail.com'],
-                ['name' => 'Karin Dita', 'role' => 'Barista', 'email' => 'karindita@gmail.com'],
-                ['name' => 'Florenzha', 'role' => 'Barista & Cashier', 'email' => 'florenzha@gmail.com'],
-                // Extra employees initially collapsed
-                ['name' => 'Anita Venisia Manek', 'role' => 'Junior Barista', 'email' => 'anitavenisia@gmail.com'],
-                ['name' => 'Reza Pratama', 'role' => 'Roaster & Barista', 'email' => 'reza@carakita.com'],
-                ['name' => 'Bagas Pamungkas', 'role' => 'Floor Service', 'email' => 'bagas@carakita.com'],
-                ['name' => 'Siti Maulida', 'role' => 'Cashier', 'email' => 'siti@carakita.com'],
-                ['name' => 'Dimas Nugroho', 'role' => 'Kitchen Staff', 'email' => 'dimas@carakita.com'],
-                ['name' => 'Maya Anggraini', 'role' => 'Inventory Staff', 'email' => 'maya@carakita.com'],
-            ];
+            $overrides = session('demo_employees_overrides', []);
+            if (isset($employees) && $employees->isNotEmpty()) {
+                $allStaff = $employees->map(fn($e) => [
+                    'id' => $e->id,
+                    'name' => $e->name,
+                    'role' => 'Barista / Staf',
+                    'email' => $e->email,
+                    'phone_number' => $e->phone_number ?? '',
+                ])->values()->all();
+            } else {
+                $allStaff = collect([
+                    ['id' => 101, 'name' => 'Bimbi', 'role' => 'Kitchen Part-time', 'email' => 'bimbi@carakita.com', 'phone_number' => '081234560001'],
+                    ['id' => 102, 'name' => 'Angga', 'role' => 'Kitchen Part-time', 'email' => 'angga@carakita.com', 'phone_number' => '081234560002'],
+                    ['id' => 103, 'name' => 'Oca', 'role' => 'Kitchen Part-time', 'email' => 'oca@carakita.com', 'phone_number' => '081234560003'],
+                    ['id' => 104, 'name' => 'Lala', 'role' => 'Kitchen Part-time', 'email' => 'lala@carakita.com', 'phone_number' => '081234560004'],
+                    ['id' => 105, 'name' => 'Renja', 'role' => 'Kitchen Full-time', 'email' => 'renja@carakita.com', 'phone_number' => '081234560005'],
+                    ['id' => 106, 'name' => 'Diva Cahya', 'role' => 'Kitchen Full-time', 'email' => 'divacahya@gmail.com', 'phone_number' => '081234567892'],
+                    ['id' => 107, 'name' => 'Sarah', 'role' => 'Bar Part-time', 'email' => 'sarah@carakita.com', 'phone_number' => '081234560007'],
+                    ['id' => 108, 'name' => 'Awa', 'role' => 'Bar Part-time', 'email' => 'awa@carakita.com', 'phone_number' => '081234560008'],
+                    ['id' => 109, 'name' => 'Zul', 'role' => 'Bar Part-time', 'email' => 'zul@carakita.com', 'phone_number' => '081234560009'],
+                    ['id' => 110, 'name' => 'Zaim', 'role' => 'Bar Part-time', 'email' => 'zaim@carakita.com', 'phone_number' => '081234560010'],
+                    ['id' => 111, 'name' => 'Syahla', 'role' => 'Bar Full-time', 'email' => 'syahla@carakita.com', 'phone_number' => '081234560011'],
+                    ['id' => 112, 'name' => 'Gigih', 'role' => 'Bar Full-time', 'email' => 'gigih@carakita.com', 'phone_number' => '081234560012'],
+                ])->map(function ($s) use ($overrides) {
+                    $ov = $overrides[$s['id']] ?? [];
+                    $s['name'] = $ov['name'] ?? $s['name'];
+                    $s['email'] = $ov['email'] ?? $s['email'];
+                    $s['phone_number'] = $ov['phone_number'] ?? $s['phone_number'];
+                    return $s;
+                })->all();
+            }
             $totalCount = count($allStaff);
         @endphp
 
@@ -89,7 +113,7 @@
 
                 <div class="flex items-center space-x-2 text-neutral-500">
                     <button type="button" 
-                            onclick="alert('Edit profil karyawan: {{ $emp['name'] }}')"
+                            onclick='openMobileEditEmployee(@json($emp))'
                             class="p-1 hover:text-amber-600 transition" 
                             title="Edit Data">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -97,14 +121,17 @@
                         </svg>
                     </button>
 
-                    <button type="button" 
-                            onclick="if(confirm('Hapus data karyawan {{ $emp['name'] }}?')) this.closest('.employee-item').remove()"
-                            class="p-1 hover:text-red-600 transition" 
-                            title="Hapus Karyawan">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                        </svg>
-                    </button>
+                    <form action="{{ route('web.owner.employees.delete', $emp['id']) }}" method="POST" onsubmit="return confirm('Hapus data karyawan {{ $emp['name'] }}?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" 
+                                class="p-1 hover:text-red-600 transition" 
+                                title="Hapus Karyawan">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </form>
                 </div>
             </div>
         @endforeach
@@ -168,7 +195,46 @@
     </div>
 </div>
 
+<!-- Modal Edit Karyawan -->
+<div id="modalEditEmployee" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl relative">
+        <h3 class="text-sm font-black text-neutral-900 uppercase tracking-wider mb-3">
+            ✏️ Edit Data Karyawan
+        </h3>
+
+        <form id="mobileEditEmpForm" method="POST" class="space-y-3 text-xs">
+            @csrf
+            @method('PUT')
+            <div>
+                <label class="block text-[11px] font-bold text-neutral-700">Nama Lengkap</label>
+                <input type="text" name="name" id="mobileEditEmpName" required class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none mt-1">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-neutral-700">Email</label>
+                <input type="email" name="email" id="mobileEditEmpEmail" required class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none mt-1">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-neutral-700">No. Telepon</label>
+                <input type="text" name="phone_number" id="mobileEditEmpPhone" class="w-full px-3 py-2 border rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none mt-1">
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="document.getElementById('modalEditEmployee').classList.add('hidden')" class="px-4 py-2 font-bold text-neutral-500 hover:text-neutral-800">Batal</button>
+                <button type="submit" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-xl shadow">Simpan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
+    function openMobileEditEmployee(emp) {
+        document.getElementById('mobileEditEmpForm').action = '/web/owner/employees/' + emp.id;
+        document.getElementById('mobileEditEmpName').value = emp.name || '';
+        document.getElementById('mobileEditEmpEmail').value = emp.email || '';
+        document.getElementById('mobileEditEmpPhone').value = emp.phone_number || '';
+        document.getElementById('modalEditEmployee').classList.remove('hidden');
+    }
+
     let isExpanded = false;
     const totalStaffCount = {{ $totalCount }};
 

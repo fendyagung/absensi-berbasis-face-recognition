@@ -244,6 +244,43 @@
                 </button>
             </div>
 
+            <!-- Asisten CK AI (Gemini + Smart Data) -->
+            <div class="bg-white rounded-2xl p-5 border border-neutral-200/80 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-neutral-900 flex items-center gap-1.5">
+                            <span>✨</span>
+                            <span>CK AI Assistant</span>
+                        </h3>
+                        <p class="text-[11px] text-neutral-500">Tanya rekap presensi, keterlambatan, atau izin</p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ config('services.gemini.key') ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200' }}">
+                        {{ config('services.gemini.key') ? 'Gemini AI' : 'Smart Data' }}
+                    </span>
+                </div>
+
+                <div id="webCkAiMessages" class="max-h-48 overflow-y-auto space-y-2 text-xs bg-neutral-50 rounded-xl p-3 border border-neutral-100">
+                    <div class="text-[11px] text-neutral-500">
+                        Halo Owner! Tanyakan ringkasan absensi hari ini atau ketik nama karyawan (misal: <strong>Syahla</strong>, <strong>Angga</strong>).
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="sendWebCkAi('Rekap presensi hari ini')" class="px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-amber-50 text-[10px] font-bold text-neutral-700 transition">Rekap Hari Ini</button>
+                    <button type="button" onclick="sendWebCkAi('Siapa yang terlambat?')" class="px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-amber-50 text-[10px] font-bold text-neutral-700 transition">Siapa Terlambat?</button>
+                    <button type="button" onclick="sendWebCkAi('Cek izin pending')" class="px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-amber-50 text-[10px] font-bold text-neutral-700 transition">Izin Pending</button>
+                </div>
+
+                <div class="flex gap-2">
+                    <input type="text" id="webCkAiInput" placeholder="Tanyakan sesuatu..."
+                           class="flex-1 px-3 py-2 rounded-xl border border-neutral-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#F99C19]">
+                    <button type="button" onclick="sendWebCkAi()"
+                            class="px-3.5 py-2 rounded-xl bg-[#F99C19] hover:bg-[#E28608] text-white text-xs font-extrabold transition">
+                        Kirim
+                    </button>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>
@@ -377,6 +414,61 @@
             plugins: {
                 legend: { display: false }
             }
+        }
+    });
+
+    // 3. CK AI Assistant (Web Owner)
+    async function sendWebCkAi(preset) {
+        const input = document.getElementById('webCkAiInput');
+        const box = document.getElementById('webCkAiMessages');
+        const query = (preset || input.value || '').trim();
+        if (!query || !box) return;
+
+        const userBubble = document.createElement('div');
+        userBubble.className = 'ml-auto max-w-[85%] rounded-xl bg-[#F99C19] text-white px-3 py-1.5 font-semibold';
+        userBubble.textContent = query;
+        box.appendChild(userBubble);
+
+        if (!preset) input.value = '';
+
+        const botBubble = document.createElement('div');
+        botBubble.className = 'mr-auto max-w-[92%] rounded-xl bg-white border border-neutral-200 px-3 py-2 text-neutral-800';
+        botBubble.textContent = 'Menganalisis data...';
+        box.appendChild(botBubble);
+        box.scrollTop = box.scrollHeight;
+
+        try {
+            const res = await fetch('{{ route("owner.chatbot.ask") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({ question: query })
+            });
+            const data = await res.json();
+            botBubble.textContent = '';
+
+            const label = document.createElement('div');
+            label.className = 'text-[10px] font-extrabold uppercase text-[#E28608] mb-0.5';
+            label.textContent = data.engine === 'gemini' ? 'Gemini AI' : 'CK Smart Assistant';
+            botBubble.appendChild(label);
+
+            const content = document.createElement('div');
+            content.className = 'whitespace-pre-line leading-relaxed';
+            content.textContent = data.reply || 'Tidak ada jawaban.';
+            botBubble.appendChild(content);
+        } catch (e) {
+            botBubble.textContent = 'Gagal terhubung ke server CK AI.';
+        }
+        box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById('webCkAiInput')?.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendWebCkAi();
         }
     });
 </script>
