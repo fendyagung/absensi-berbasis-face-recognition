@@ -39,7 +39,7 @@ Aplikasi presensi karyawan kedai kopi berbasis **Laravel 12** (**Kopi CaraKita, 
 
 ---
 
-## Cara Menjalankan Proyek (Untuk Anggota Kelompok)
+## Cara Menjalankan & Deployment
 
 1. **Clone repositori**
    ```bash
